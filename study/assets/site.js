@@ -64,17 +64,19 @@ const tabs=[
  ['today','target','今日总览'],
  ['learn','book','课程学习'],
  ['drills','zap','戒AI微练'],
+ ['knowledge','layers','统计知识'],
  ['lab','lab','项目实验室'],
  ['library','folder','资料库'],
  ['notes','notes','我的笔记']
 ];
 const storageKey='rixu.course.v1';
-const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false});
+const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false,knowDone:[],knowNotes:{}});
 let store=defaultStore();
 try{const raw=JSON.parse(localStorage.getItem(storageKey)||'null');if(raw)store=Object.assign(defaultStore(),raw)}catch{}
 let C,day,lesson,part,view,mode,cell,editor,currentKey,initial,weekOpen,toastTimer,review=false,busy=false,outputs={},refId=0,libraryTab=0,docsKey,runJob=-1;
 let drillId='d1',drillEditor=null,drillKey=null,drillInitial='',drillOut={};
 let libItems=[],libGroupFilter='ALL',libExtFilter='ALL',libQuery='',showSimInline=false,nbState=null;
+let knowCat='ALL',knowFilter='all',knowQuery='';
 
 function notify(s){const box=$('#toast');box.innerText=s;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3000)}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(store));window.QuantSync?.touchLocal()}catch{notify('保存空间不足，请先在“我的笔记”或“云端同步”导出备份。')}}
@@ -140,6 +142,7 @@ function navigate(){
  if(view==='today')renderToday();
  if(view==='learn')renderLearn();
  if(view==='drills')renderDrills();
+ if(view==='knowledge')renderKnowledge();
  if(view==='lab')lab();
  if(view==='library')library();
  if(view==='notes')notes();
@@ -169,6 +172,7 @@ function renderToday(){
 
  <h2>精华补充资料与网站操作手册（站内一键直达）</h2>
  <div class="chipBar" style="margin-bottom:20px">
+  <a class="chip" href="#knowledge">${ic('layers',14)}统计/金融/ML/DL 知识图谱（8 大方向）</a>
   ${previewButton('新增资料/笔记MD/00-网站操作手册.md',false,'网站操作手册（总指南）')}
   ${previewButton('新增资料/笔记MD/A股量化与中证500多因子实战手册.md',false,'A股制度与中证500多因子手册')}
   ${previewButton('新增资料/笔记本IPYNB/EP五股对齐与RankIC反例.ipynb',false,'EP五股对齐反例 Notebook')}
@@ -498,6 +502,106 @@ async function saveNewDrill(){
  C.drills.push(item);drillId=item.id;$('#modal').close();notify('已校验并保存（可在「云端同步」同步到 GitHub！）');renderDrills();
 }
 
+/* ===== 统计知识图谱（统计/线代/回归时序/金融A股/多因子/ML/DL/算法SQL） ===== */
+function knowHref(raw){
+ if(!raw)return '#knowledge';
+ if(raw.startsWith('practice:')){
+  const base=(C?.practiceSiteUrl||'../practice/').replace(/\/+$/,'/');
+  return base+raw.slice(9);
+ }
+ return raw;
+}
+function renderKnowledge(){
+ const domains=C.knowledge||[];
+ if(!domains.length){main.innerHTML='<div class="widePage"><p>暂无知识图谱数据。</p></div>';return}
+ const allItems=domains.flatMap(d=>d.items);
+ const totalItems=allItems.length;
+ const totalRes=domains.reduce((s,d)=>s+(d.resources||[]).length,0);
+ const doneSet=new Set(store.knowDone||[]);
+ const doneCount=allItems.filter(it=>doneSet.has(it.id)).length;
+ const q=knowQuery.trim().toLowerCase();
+ const shownDomains=domains.map(d=>{
+  if(knowCat!=='ALL'&&d.id!==knowCat)return null;
+  const items=d.items.filter(it=>{
+   const ok=doneSet.has(it.id);
+   if(knowFilter==='todo'&&ok)return false;
+   if(knowFilter==='done'&&!ok)return false;
+   if(['core','recommended','optional'].includes(knowFilter)&&it.priority!==knowFilter)return false;
+   if(q){
+    const hay=[d.title,d.summary,it.title,it.formula,it.points,it.quantUse,it.trap,(d.resources||[]).map(r=>r.name+' '+r.note).join(' ')].join(' ').toLowerCase();
+    if(!hay.includes(q))return false;
+   }
+   return true;
+  });
+  return items.length?{...d,items}:null;
+ }).filter(Boolean);
+ const pLabel={core:['必考高频','pCore'],recommended:['项目核心','pRec'],optional:['加分进阶','pOpt']};
+ main.innerHTML=`<div class="widePage">
+ <div class="todayHero knowHero"><div><div class="eyelabel">量化笔试 · 面试 · 项目实现 · 核心知识地图</div><h1>统计、金融、机器学习与深度学习知识库</h1><p>把量化实习最看重的 <b>${domains.length} 大方向 · ${totalItems} 个核心知识点 · ${totalRes} 条权威公开学习链接</b> 浓缩在一页，每条均标注公式、量化用途、常见陷阱及站内联动练习（进度可随云端同步跨电脑保存）。</p></div>
+ <div class="heroStats"><div><b>${doneCount}/${totalItems}</b><span>已掌握</span></div><div><b>${domains.length}</b><span>知识大方向</span></div><div><b>${totalRes}</b><span>公开学习源</span></div></div></div>
+
+ <div class="knowTools pane">
+  <input type="search" id="knowSearch" placeholder="搜知识点、公式或陷阱（例如：Ledoit、Newey-West、T+1、GBDT、BatchNorm、merge_asof）" value="${esc(knowQuery)}">
+  <div class="chipBar" style="margin:0">
+   ${[['all','全部'],['core','必考高频'],['recommended','项目核心'],['optional','加分进阶'],['todo','待掌握'],['done','已掌握']].map(([k,lbl])=>`<button class="chip ${knowFilter===k?'on':''}" data-act="kfilt" data-id="${k}">${lbl}</button>`).join('')}
+  </div>
+ </div>
+
+ <div class="knowLayout">
+  <aside class="knowNav pane">
+   <button class="knowNavBtn ${knowCat==='ALL'?'sel':''}" data-act="kcat" data-id="ALL"><div class="flex"><b>全部方向</b><span>${doneCount}/${totalItems}</span></div><progress value="${doneCount}" max="${totalItems}"></progress></button>
+   ${domains.map(d=>{
+    const dc=d.items.filter(it=>doneSet.has(it.id)).length;
+    return `<button class="knowNavBtn ${knowCat===d.id?'sel':''}" data-act="kcat" data-id="${esc(d.id)}"><div class="flex"><b>${esc(d.title)}</b><span>${dc}/${d.items.length}</span></div><small>${esc(d.badge)}</small><progress value="${dc}" max="${d.items.length}"></progress></button>`;
+   }).join('')}
+  </aside>
+
+  <div class="knowMain">
+   ${shownDomains.length?shownDomains.map(d=>`
+    <section class="knowDomain pane">
+     <div class="knowDomHead"><div><span class="pBadge pCore">${esc(d.badge)}</span><h2>${esc(d.title)}</h2><p class="small">${esc(d.summary)}</p></div></div>
+     <div class="knowCards">
+      ${d.items.map(it=>{
+       const ok=doneSet.has(it.id);
+       const pi=pLabel[it.priority]||['','pRec'];
+       const note=(store.knowNotes||{})[it.id]||'';
+       return `<article class="knowCard ${ok?'ok':''}">
+        <div class="knowCardTop">
+         <label class="knowCheck"><input type="checkbox" data-know="${esc(it.id)}" ${ok?'checked':''}><span>${esc(it.title)}</span></label>
+         <span class="pBadge ${pi[1]}">${pi[0]}</span>
+        </div>
+        ${it.formula?`<div class="knowFormula"><code>${esc(it.formula)}</code></div>`:''}
+        <div class="knowBody">
+         <p><b>核心要点：</b>${fmt(it.points)}</p>
+         <p><b>量化用途：</b>${fmt(it.quantUse)}</p>
+         <p class="knowTrap"><b>常见陷阱：</b>${fmt(it.trap)}</p>
+        </div>
+        <div class="knowFoot">
+         <div class="links" style="margin:0">${(it.links||[]).map(lk=>{const href=knowHref(lk.href);const ext=href.startsWith('http');return `<a class="chip" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${esc(lk.label)}${ext?' ↗':' →'}</a>`}).join('')}</div>
+         <details class="knowNoteBox" ${note.trim()?'open':''}><summary>${note.trim()?'我的补充笔记（已写）':'+ 添加个人笔记'}</summary><textarea data-knownote="${esc(it.id)}" placeholder="记下你自己的推导、易混概念、面试被问到的追问…">${esc(note)}</textarea></details>
+        </div>
+       </article>`;
+      }).join('')}
+     </div>
+     ${(d.resources||[]).length?`<div class="knowRes"><strong>${ic('link',15)} 推荐公开学习资源（点击直达）</strong><div class="knowResGrid">${d.resources.map(r=>{const inner=r.url.startsWith('#');return `<a class="knowResCard" href="${esc(r.url)}" ${inner?'':'target="_blank" rel="noopener noreferrer"'}><b>${esc(r.name)}${inner?' →':' ↗'}</b><small>${esc(r.note)}</small></a>`}).join('')}</div></div>`:''}
+    </section>
+   `).join(''):'<div class="pane" style="padding:28px;text-align:center"><p class="small">没有匹配的知识点，试试换个关键词或点「全部方向」。</p></div>'}
+  </div>
+ </div></div>`;
+ $('#knowSearch').oninput=e=>{knowQuery=e.target.value;const pos=e.target.selectionStart;renderKnowledge();const inp=$('#knowSearch');if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch{}}};
+ main.querySelectorAll('[data-know]').forEach(el=>el.onchange=()=>{
+  const id=el.dataset.know;
+  if(!Array.isArray(store.knowDone))store.knowDone=[];
+  if(el.checked){if(!store.knowDone.includes(id))store.knowDone.push(id)}
+  else store.knowDone=store.knowDone.filter(x=>x!==id);
+  save();renderKnowledge();
+ });
+ main.querySelectorAll('[data-knownote]').forEach(el=>el.oninput=()=>{
+  if(!store.knowNotes)store.knowNotes={};
+  store.knowNotes[el.dataset.knownote]=el.value;save();
+ });
+}
+
 function previewButton(path,work=false,title=''){
  if(!path)return '';
  const name=title||fileName(path);
@@ -813,6 +917,8 @@ document.addEventListener('click',async e=>{
  case 'close':$('#modal').close();break;
  case 'go':$('#modal').close();document.body.classList.remove('drawer');go(n);break;
  case 'track':store.track=id;save();renderToday();notify('已切换学习节奏');break;
+ case 'kcat':knowCat=id;renderKnowledge();break;
+ case 'kfilt':knowFilter=id;renderKnowledge();break;
  case 'toggleSim':showSimInline=!showSimInline;lab();break;
  case 'addApp':{
   const firm=prompt('公司与岗位（例如：九坤 · 量化研究实习）：');if(!firm)break;

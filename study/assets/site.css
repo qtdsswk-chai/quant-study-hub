@@ -34,9 +34,10 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
 .primary:hover,.runBtn:hover:not(:disabled){color:white;background:var(--dark)}
 .plain:hover:not(:disabled),.checked:hover{color:var(--green);border-color:#98c6b9;background:#f8fffc}
 #top{position:sticky;top:0;z-index:10;height:var(--bar);padding:0 30px 0 25px;background:white;border-bottom:1px solid var(--line)}
-.brand{gap:11px;font-size:20px;letter-spacing:.2px;font-weight:680;color:#173b39;width:calc(var(--rail) - 14px);flex-shrink:0}
+.brand{gap:10px;font-size:19px;letter-spacing:.2px;font-weight:680;color:#173b39;width:auto;margin-right:22px;flex-shrink:0}
 .brand img{width:34px;height:34px}
-#nav{height:100%;gap:35px}
+#nav{height:100%;gap:22px}
+@media(max-width:1280px){#nav{gap:14px}.brand{margin-right:12px;font-size:18px}}
 #nav a{position:relative;color:#566871;gap:8px;font-size:14px;font-weight:500;height:100%;white-space:nowrap}
 #nav a.active,#nav a:hover{color:var(--green)}
 #nav a.active{font-weight:650}
@@ -433,3 +434,43 @@ dialog.ultra #dialogBody{max-height:calc(92dvh - 64px)}
 .bigArea{min-height:52dvh;margin:0}
 .codeArea{font-family:var(--mono);font-size:13px}
 blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;background:#f4faf7;color:#3c5851}
+
+/* ===== 统计知识图谱页面 ===== */
+.knowHero{margin-bottom:16px}
+.knowTools{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin-bottom:16px;flex-wrap:wrap}
+.knowTools input{flex:1;min-width:240px;height:38px;border:1px solid #c9dcd4;border-radius:9px;padding:0 12px;font-size:13px;background:#fff}
+.knowLayout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.knowNav{padding:10px;position:sticky;top:calc(var(--bar) + 14px);display:flex;flex-direction:column;gap:5px}
+.knowNavBtn{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:9px 11px;border-radius:9px;color:#354f4b;gap:3px;border:1px solid transparent}
+.knowNavBtn:hover{background:#f2f8f5}
+.knowNavBtn.sel{background:#e2f4ed;border-color:#a8dac8;color:#066855}
+.knowNavBtn b{font-size:13px;line-height:1.35}
+.knowNavBtn span{font:600 11.5px var(--mono);color:#5a7570;white-space:nowrap}
+.knowNavBtn small{font-size:11px;color:#6b827d}
+.knowNavBtn progress{margin:4px 0 0;height:4px}
+.knowMain{display:flex;flex-direction:column;gap:16px;min-width:0}
+.knowDomain{padding:20px 22px}
+.knowDomHead h2{margin:6px 0 4px}
+.knowCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
+.knowCard{border:1px solid var(--line);border-radius:11px;padding:14px 15px;background:#fcfefe;display:flex;flex-direction:column;gap:8px}
+.knowCard.ok{background:#f3fbf7;border-color:#b2dfd0}
+.knowCardTop{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.knowCheck{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:#18332f;line-height:1.4}
+.knowCheck input{margin-top:3px;width:15px;height:15px;accent-color:var(--green);flex:none}
+.knowCard.ok .knowCheck span{color:#49756b;text-decoration:line-through}
+.knowFormula{background:#edf6f3;border:1px solid #d1e8e0;border-radius:7px;padding:6px 9px;overflow-x:auto}
+.knowFormula code{background:transparent;padding:0;color:#0d5b50;font-size:12px}
+.knowBody p{font-size:12.8px;line-height:1.68;color:#3d5359;margin:0 0 4px}
+.knowBody p.knowTrap{color:#8a4511;background:#fff8ed;border-left:2.5px solid #e0a64b;padding:4px 8px;border-radius:0 6px 6px 0;margin-top:3px}
+.knowFoot{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:4px}
+.knowNoteBox summary{font-size:12px;color:var(--green);font-weight:550}
+.knowNoteBox textarea{width:100%;min-height:62px;margin-top:6px;padding:7px 9px;border:1px solid #cadcd5;border-radius:7px;font-size:12.5px;resize:vertical}
+.knowRes{margin-top:16px;padding-top:14px;border-top:1px solid #e5ecee}
+.knowRes>strong{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#1c443e;margin-bottom:9px}
+.knowResGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.knowResCard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;border-radius:9px;border:1px solid #d8e5e2;background:#f7fbfa;color:#154a42;text-decoration:none}
+.knowResCard:hover{border-color:var(--green);background:#ebf7f2}
+.knowResCard b{font-size:12.8px;line-height:1.35}
+.knowResCard small{font-size:11.5px;color:#5a7076;line-height:1.5}
+@media(max-width:1180px){.knowCards,.knowResGrid{grid-template-columns:1fr}}
+@media(max-width:960px){.knowLayout{grid-template-columns:1fr}.knowNav{position:static;flex-direction:row;flex-wrap:wrap}.knowNavBtn{min-width:140px;flex:1}}
