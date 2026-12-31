@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日序量化 · GitHub 跨设备同步中心</title>
+<link rel="stylesheet" href="shared/theme.css">
+<script defer src="shared/cloud-sync.js"></script>
+<style>
+  .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .form-row label { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .form-row input, .form-row select {
+    padding: 9px 11px; border: 1px solid #cbd9d6; border-radius: 9px; font-size: 14px; background: #fff;
+  }
+  .warn-box {
+    background: var(--amber-soft); border: 1px solid #f2cf7e; color: #78350f;
+    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-bottom: 16px;
+  }
+  .ok-box {
+    background: var(--teal-soft); border: 1px solid #a8d8d1; color: var(--teal-2);
+    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-top: 12px;
+  }
+  .err-box {
+    background: var(--red-soft); border: 1px solid #f2b4b4; color: var(--red);
+    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-top: 12px;
+  }
+  ol.steps { padding-left: 20px; font-size: 13.5px; color: var(--muted); line-height: 1.8; }
+</style>
+</head>
+<body>
+<header class="hub-header">
+  <a href="./" class="hub-brand"><span class="dot">量</span>日序量化 · 云端工作台</a>
+  <nav class="hub-nav">
+    <a href="./">总览</a>
+    <a href="./study/">量化学习</a>
+    <a href="./practice/">笔面试题库</a>
+    <a href="./resume/">简历工坊</a>
+    <a href="./sync.html" class="active">云端同步</a>
+  </nav>
+</header>
+
+<main class="hub-wrap">
+  <h1 style="margin:0 0 6px;font-size:26px">GitHub 跨设备同步与本地备份互通</h1>
+  <p class="muted" style="margin-top:0">把学习进度、笔记、代码草稿、笔面试打卡、自定义加题和简历版本在多台电脑间安全同步。</p>
+
+  <div class="warn-box">
+    <b>隐私与安全红线：</b>如果你的 GitHub Pages 网页仓库是 <b>Public（公开）</b>，<b>绝对不要</b>把个人进度/手机号/简历草稿提交到公开仓库！
+    强烈建议使用本页默认的 <b>Secret Gist（私密 Gist）</b> 或一个单独的 <b>Private（私有）仓库</b> 存放进度；Token 仅保存在当前浏览器 <code>localStorage</code>，不会写入代码库，也不会发给任何第三方服务器。
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2 style="margin-top:0">1. 在线双向同步（GitHub API）</h2>
+      <div class="form-row">
+        <label>同步存储方式</label>
+        <select id="mode">
+          <option value="gist">私密 Gist（强烈推荐！简单且不污染公开仓库）</option>
+          <option value="repo">私有 GitHub 仓库文件（progress/state.json）</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>GitHub Personal Access Token（仅存当前浏览器）</label>
+        <input id="token" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off">
+      </div>
+      <div id="gistFields">
+        <div class="form-row">
+          <label>Secret Gist ID（首次可留空，点下方一键创建）</label>
+          <input id="gistId" type="text" placeholder="例如：a1b2c3d4e5f6...">
+        </div>
+      </div>
+      <div id="repoFields" hidden>
+        <div class="form-row">
+          <label>私有仓库名（owner/repo）</label>
+          <input id="repo" type="text" placeholder="qtdsswk-chai/quant-study-progress">
+        </div>
+        <div class="grid-2">
+          <div class="form-row"><label>分支</label><input id="branch" type="text" value="main"></div>
+          <div class="form-row"><label>文件路径</label><input id="path" type="text" value="progress/state.json"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="btnSaveCfg">保存配置</button>
+        <button class="btn" id="btnCreateGist">一键创建私密 Gist</button>
+        <button class="btn primary" id="btnPush">双向合并并上传</button>
+        <button class="btn" id="btnPull">仅从 GitHub 拉取合并</button>
+        <button class="btn danger sm" id="btnClearToken">清除本机 Token</button>
+      </div>
+      <div id="statusBox"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">2. 如何获取最小权限 Token（1 分钟）</h2>
+      <ol class="steps">
+        <li>登录 GitHub → 右上角头像 → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b>。</li>
+        <li>如果用 <b>Secret Gist（推荐）</b>：选 <b>Tokens (classic)</b> → Generate new token → 只勾选 <b><code>gist</code></b> 一个权限即可（设置合理过期时间）。</li>
+        <li>如果用 <b>Private 仓库</b>：选 <b>Fine-grained tokens</b> → Repository access 只选那个私有进度仓库 → Permissions 只给 <b>Contents: Read and write</b>。</li>
+        <li>复制生成的 Token 粘贴到左侧并点「保存配置」；首次点「一键创建私密 Gist」，之后记下 Gist ID。</li>
+        <li>换另一台电脑打开本网址 → 填同一个 Token 和 Gist ID → 点「仅从 GitHub 拉取合并」即可！</li>
+      </ol>
+      <div class="small" style="margin-top:8px" id="lastSyncInfo"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2 style="margin-top:0">3. 离线 JSON 备份与本地 8796 / 8797 无缝互通</h2>
+    <p class="muted">也可以完全不用 Token：导出 JSON 后与本机启动的 <code>8796</code>（学习网站）和 <code>8797</code>（笔面试练习室）互相导入合并。</p>
+    <div class="row">
+      <button class="btn primary" id="expHub">导出全站合并备份（学习+笔面试+简历+自建题）</button>
+      <button class="btn" id="expStudy">导出 8796 兼容备份 (rixu-2)</button>
+      <button class="btn" id="expPractice">导出 8797 兼容备份 (v2)</button>
+      <label class="btn" style="cursor:pointer">导入任意 JSON 备份<input type="file" id="impAny" accept=".json" hidden></label>
+    </div>
+    <div id="backupMsg" class="small" style="margin-top:10px"></div>
+    <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+    <h3 style="margin:0 0 6px;font-size:16px">4. 以后在本地新增了 PDF / 笔记 / 自定义题目怎么同步到网站？</h3>
+    <p class="muted" style="margin:0">把新文件放入本地 <code>量化入门实战/新增资料/</code> 或 <code>笔试面试/新增资料/</code>，然后双击 <code>云端量化学习站/一键更新并同步到GitHub.command</code>，脚本会自动重新构建静态数据并推送到 GitHub Pages（GitHub Actions 约 30–60 秒自动更新线上网址）。</p>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+function showBox(msg, ok = true) {
+  $('#statusBox').innerHTML = `<div class="${ok ? 'ok-box' : 'err-box'}">${msg}</div>`;
+}
+function toggleFields() {
+  const m = $('#mode').value;
+  $('#gistFields').hidden = m !== 'gist';
+  $('#repoFields').hidden = m !== 'repo';
+  $('#btnCreateGist').hidden = m !== 'gist';
+}
+function readForm() {
+  const prev = window.QuantSync.loadCfg();
+  return Object.assign(prev, {
+    mode: $('#mode').value,
+    token: $('#token').value.trim(),
+    gistId: $('#gistId').value.trim(),
+    repo: $('#repo').value.trim(),
+    branch: $('#branch').value.trim() || 'main',
+    path: $('#path').value.trim() || 'progress/state.json',
+  });
+}
+function fillForm() {
+  const c = window.QuantSync.loadCfg();
+  $('#mode').value = c.mode;
+  $('#token').value = c.token;
+  $('#gistId').value = c.gistId;
+  $('#repo').value = c.repo;
+  $('#branch').value = c.branch;
+  $('#path').value = c.path;
+  toggleFields();
+  $('#lastSyncInfo').textContent = c.lastSyncAt ? `最近同步：${c.lastSyncAt}（${c.lastDirection || ''}）` : '尚未在此浏览器执行过云端同步。';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  fillForm();
+  $('#mode').onchange = toggleFields;
+  $('#btnSaveCfg').onclick = () => { window.QuantSync.saveCfg(readForm()); showBox('配置已保存在当前浏览器 localStorage。'); };
+  $('#btnClearToken').onclick = () => {
+    const c = readForm(); c.token = ''; window.QuantSync.saveCfg(c); fillForm(); showBox('已从当前浏览器清除 Token。');
+  };
+  $('#btnCreateGist').onclick = async () => {
+    const c = readForm(); window.QuantSync.saveCfg(c);
+    try {
+      showBox('正在创建私密 Gist…');
+      const g = await window.QuantSync.createPrivateGist(c);
+      fillForm();
+      showBox(`已创建私密 Gist 并上传当前进度！Gist ID：<code>${g.id}</code>（请妥善记下此 ID 以便在另一台电脑填写）。`);
+    } catch (e) { showBox('创建失败：' + e.message, false); }
+  };
+  $('#btnPush').onclick = async () => {
+    window.QuantSync.saveCfg(readForm());
+    try {
+      showBox('正在拉取云端并执行无损合并上传…');
+      await window.QuantSync.syncNow('push');
+      fillForm();
+      showBox('双向合并并上传成功！已更新云端进度。');
+    } catch (e) { showBox('同步失败：' + e.message, false); }
+  };
+  $('#btnPull').onclick = async () => {
+    window.QuantSync.saveCfg(readForm());
+    try {
+      showBox('正在从 GitHub 拉取并合并到本机…');
+      await window.QuantSync.syncNow('pull');
+      fillForm();
+      showBox('已成功拉取并合并云端进度、笔记、题库与简历草稿！');
+    } catch (e) { showBox('拉取失败：' + e.message, false); }
+  };
+  $('#expHub').onclick = () => window.QuantSync.exportUnified();
+  $('#expStudy').onclick = () => window.QuantSync.exportLocalStudy();
+  $('#expPractice').onclick = () => window.QuantSync.exportLocalPractice();
+  $('#impAny').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const msg = window.QuantSync.importAnyJson(await f.text());
+      $('#backupMsg').innerHTML = `<span style="color:#0f766e;font-weight:700">${msg}</span>`;
+    } catch (err) {
+      $('#backupMsg').innerHTML = `<span style="color:#b91c1c;font-weight:700">导入失败：${err.message}</span>`;
+    }
+  };
+});
+</script>
+</body>
+</html>

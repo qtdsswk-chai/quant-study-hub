@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模拟交易台 · 纯浏览器交互版（万科 A / GOOG）</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<style>
+  body { background: #f6f9f8; }
+  .sim-shell { max-width: 1120px; margin: 0 auto; padding: 18px 16px 40px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .controls label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); font-weight: 600; gap: 4px; }
+  .controls input, .controls select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 13.5px; background: #fff; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 14px 0; }
+  .stat { background: #f4f8f7; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat span { display: block; font-size: 11.5px; color: var(--muted); }
+  .stat b { font-size: 18px; color: var(--ink); }
+  .stat b.pos { color: #0f766e; } .stat b.neg { color: #b91c1c; }
+  svg.chart { width: 100%; height: 240px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #e6eeec; text-align: left; }
+  th { background: #f4f8f7; position: sticky; top: 0; }
+  .scroll-tbl { max-height: 260px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="sim-shell">
+  <div class="between" style="margin-bottom:12px">
+    <div>
+      <h2 style="margin:0;font-size:19px">交互式双均线模拟交易台（浏览器端离线撮合 · 严格防前视）</h2>
+      <div class="small">算法与本机 <code>3-4周/模拟平台/strategy.py</code> 100% 一致：信号日收盘决定方向，次日开盘价 ± 滑点撮合，含佣金/最低佣金/印花税。</div>
+    </div>
+    <button class="btn primary sm" id="runBtn">重新回测</button>
+  </div>
+  <div class="card" style="padding:16px">
+    <div class="controls">
+      <label>标的样本<select id="sym"><option value="000002.SZ.csv">万科 A (000002.SZ)</option><option value="GOOG.csv">GOOG</option></select></label>
+      <label>区间<select id="period"><option value="dev">开发段 (前 70%)</option><option value="test">留出段 (后 30%)</option><option value="all">全部样本</option></select></label>
+      <label>初始资金<input id="capital" type="number" value="100000" min="10000" step="10000"></label>
+      <label>短均线 fast<input id="fast" type="number" value="10" min="2" max="60"></label>
+      <label>长均线 slow<input id="slow" type="number" value="20" min="5" max="120"></label>
+      <label>滑点 (bp)<input id="slip" type="number" value="5" min="0" max="50"></label>
+      <label>佣金 (bp)<input id="commission" type="number" value="3" min="0" max="30"></label>
+      <label>卖出印花税 (bp)<input id="tax" type="number" value="5" min="0" max="30"></label>
+      <label>最小手数 lot<input id="lot" type="number" value="100" min="1" step="100"></label>
+    </div>
+    <div id="err" class="small" style="color:#b91c1c;margin-bottom:8px"></div>
+    <div class="stats" id="stats"></div>
+    <div class="small" style="margin:6px 0">净值对比：<b style="color:#0f766e">■ 策略净值</b>　<b style="color:#64748b">■ 买入持有基准</b></div>
+    <svg class="chart" id="eqChart" viewBox="0 0 900 240"></svg>
+    <h3 style="font-size:14px;margin:16px 0 8px">成交与拒单账本（含信号日 → 次日成交日审计）</h3>
+    <div class="scroll-tbl"><table id="ordersTbl"><thead><tr><th>信号日</th><th>成交日</th><th>方向</th><th>股数</th><th>开盘价</th><th>滑点后价</th><th>费用</th><th>现金</th><th>状态</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div>
+<script>
+'use strict';
+const cache = {};
+async function loadCSV(name) {
+  if (cache[name]) return cache[name];
+  const txt = await (await fetch('./sim_data/' + encodeURIComponent(name))).text();
+  const lines = txt.trim().split(/\r?\n/);
+  const cols = lines[0].split(',').map(s => s.trim().toLowerCase());
+  const di = cols.indexOf('date'), oi = cols.indexOf('open'), ci = cols.indexOf('close');
+  const rows = lines.slice(1).map(l => {
+    const a = l.split(',');
+    return { date: a[di], open: +a[oi], close: +a[ci] };
+  }).filter(r => Number.isFinite(r.open) && Number.isFinite(r.close));
+  cache[name] = rows;
+  return rows;
+}
+function match(cash, shares, action, opening, p) {
+  if (action === 'wait') return { cash, shares, order: null };
+  const buying = action === 'enter';
+  const price = Math.round(opening * (1 + (buying ? 1 : -1) * p.slip / 10000) * 1e6) / 1e6;
+  const cr = p.commission / 10000;
+  const fee = qty => {
+    const com = cr ? Math.max(p.minimum, qty * price * cr) : 0;
+    const tax = buying ? 0 : qty * price * p.tax / 10000;
+    return Math.round((com + tax) * 100) / 100;
+  };
+  let qty = buying
+    ? Math.max(0, Math.floor(Math.min(cash / (1 + cr), cash - (cr ? p.minimum : 0)) / (price * p.lot))) * p.lot
+    : shares;
+  if (buying && qty && Math.round(price * qty * 100) / 100 + fee(qty) > cash + 1e-8) qty -= p.lot;
+  const amount = Math.round(qty * price * 100) / 100;
+  const cost = fee(qty);
+  if ((buying && (!qty || amount + cost > cash + 1e-8)) || (!buying && (!qty || qty > shares))) {
+    return { cash, shares, order: { side: buying ? '买入' : '卖出', qty: 0, price: null, fee: 0, status: buying ? '现金不足' : '可卖不足' } };
+  }
+  shares += buying ? qty : -qty;
+  cash = Math.round((cash + (buying ? -amount : amount) - cost) * 100) / 100;
+  return { cash, shares, order: { side: buying ? '买入' : '卖出', qty, price, fee: cost, status: '成交' } };
+}
+function sma(arr, win) {
+  const out = new Array(arr.length).fill(NaN);
+  let sum = 0;
+  for (let i = 0; i < arr.length; i++) {
+    sum += arr[i];
+    if (i >= win) sum -= arr[i - win];
+    if (i >= win - 1) out[i] = sum / win;
+  }
+  return out;
+}
+async function run() {
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const sym = document.getElementById('sym').value;
+  const p = {
+    period: document.getElementById('period').value,
+    capital: +document.getElementById('capital').value,
+    fast: Math.max(2, +document.getElementById('fast').value | 0),
+    slow: Math.max(3, +document.getElementById('slow').value | 0),
+    slip: +document.getElementById('slip').value,
+    commission: +document.getElementById('commission').value,
+    tax: +document.getElementById('tax').value,
+    lot: Math.max(1, +document.getElementById('lot').value | 0),
+    minimum: sym.startsWith('000002') ? 5 : 0,
+  };
+  if (p.fast >= p.slow) { err.textContent = '短均线 fast 必须小于长均线 slow。'; return; }
+  const data = await loadCSV(sym);
+  const size = data.length, split = Math.floor(size * 0.7);
+  const start = p.period === 'test' ? split : p.slow;
+  const stop = p.period === 'dev' ? split : size;
+  if (start < p.slow || stop <= start) { err.textContent = '当前区间长度不足以计算长均线。'; return; }
+  const closes = data.map(r => r.close);
+  const fast = sma(closes, p.fast), slow = sma(closes, p.slow);
+  let cash = p.capital, bc = p.capital, shares = 0, bs = 0, peak = p.capital;
+  const daily = [], orders = [];
+  for (let i = start - 1; i < stop; i++) {
+    if (i >= start) {
+      if (i === start) { const bm = match(bc, 0, 'enter', data[i].open, p); bc = bm.cash; bs = bm.shares; }
+      const want = fast[i - 1] > slow[i - 1];
+      const action = want ? (!shares ? 'enter' : 'wait') : (shares ? 'exit' : 'wait');
+      const m = match(cash, shares, action, data[i].open, p);
+      cash = m.cash; shares = m.shares;
+      if (m.order) orders.push({ ...m.order, signalDate: data[i - 1].date, date: data[i].date, opening: data[i].open, cash });
+    }
+    const eq = Math.round((cash + shares * closes[i]) * 100) / 100;
+    const beq = bc + bs * closes[i];
+    peak = Math.max(peak, eq);
+    daily.push({ date: data[i].date, eq, beq, ret: eq / p.capital - 1, hold: beq / p.capital - 1, dd: eq / peak - 1 });
+  }
+  const last = daily[daily.length - 1];
+  const mdd = Math.min(...daily.map(d => d.dd));
+  const fees = orders.reduce((s, o) => s + o.fee, 0);
+  const pct = v => (v * 100).toFixed(2) + '%';
+  document.getElementById('stats').innerHTML = [
+    ['期末总资产', last.eq.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), ''],
+    ['策略累计收益', pct(last.ret), last.ret >= 0 ? 'pos' : 'neg'],
+    ['买入持有基准', pct(last.hold), last.hold >= 0 ? 'pos' : 'neg'],
+    ['最大回撤', pct(mdd), 'neg'],
+    ['成交笔数', orders.filter(o => o.qty > 0).length + ' 笔', ''],
+    ['累计交易费用', fees.toFixed(2), ''],
+  ].map(([k, v, c]) => `<div class="stat"><span>${k}</span><b class="${c}">${v}</b></div>`).join('');
+
+  // Render SVG equity chart
+  const vals = daily.flatMap(d => [d.eq, d.beq]);
+  const lo = Math.min(...vals) * 0.98, hi = Math.max(...vals) * 1.02 || 1;
+  const W = 900, H = 240, padL = 62, padR = 16, padT = 16, padB = 28;
+  const x = i => padL + (i / Math.max(1, daily.length - 1)) * (W - padL - padR);
+  const y = v => padT + (1 - (v - lo) / Math.max(1e-9, hi - lo)) * (H - padT - padB);
+  const pts = k => daily.map((d, i) => `${x(i).toFixed(1)},${y(d[k]).toFixed(1)}`).join(' ');
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(t => {
+    const v = lo + t * (hi - lo), yy = y(v).toFixed(1);
+    return `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#e7efed"/><text x="${padL - 8}" y="${+yy + 4}" text-anchor="end" font-size="11" fill="#64748b">${Math.round(v).toLocaleString()}</text>`;
+  }).join('');
+  document.getElementById('eqChart').innerHTML = grid +
+    `<polyline fill="none" stroke="#94a3b8" stroke-width="2" points="${pts('beq')}"/>` +
+    `<polyline fill="none" stroke="#0f766e" stroke-width="2.4" points="${pts('eq')}"/>` +
+    `<text x="${padL}" y="${H - 8}" font-size="11" fill="#64748b">${daily[0].date}</text>` +
+    `<text x="${W - padR}" y="${H - 8}" text-anchor="end" font-size="11" fill="#64748b">${last.date}</text>`;
+
+  document.querySelector('#ordersTbl tbody').innerHTML = orders.map(o =>
+    `<tr><td>${o.signalDate}</td><td>${o.date}</td><td>${o.side}</td><td>${o.qty}</td><td>${o.opening.toFixed(3)}</td><td>${o.price ? o.price.toFixed(3) : '-'}</td><td>${o.fee.toFixed(2)}</td><td>${o.cash.toFixed(2)}</td><td>${o.status}</td></tr>`
+  ).join('') || '<tr><td colspan="9">当前区间无成交记录。</td></tr>';
+}
+document.getElementById('runBtn').onclick = run;
+document.querySelectorAll('.controls select, .controls input').forEach(el => el.onchange = run);
+run();
+</script>
+</body>
+</html>

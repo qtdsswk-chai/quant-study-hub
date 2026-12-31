@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日序量化 · 简历模板库与在线 A4 编辑器</title>
+<link rel="stylesheet" href="../shared/theme.css">
+<link rel="stylesheet" href="resume.css">
+<script defer src="../shared/cloud-sync.js"></script>
+<script defer src="resume.js"></script>
+</head>
+<body>
+<header class="hub-header">
+  <a href="../" class="hub-brand"><span class="dot">量</span>日序量化 · 云端工作台</a>
+  <nav class="hub-nav">
+    <a href="../">总览</a>
+    <a href="../study/">量化学习</a>
+    <a href="../practice/">笔面试题库</a>
+    <a href="./" class="active">简历工坊</a>
+    <a href="../sync.html">云端同步</a>
+  </nav>
+  <a class="hub-sync-pill" href="../sync.html" id="syncPill">GitHub 同步</a>
+</header>
+
+<main class="hub-wrap">
+  <div class="between no-print" style="margin-bottom:14px">
+    <div>
+      <h1 style="margin:0;font-size:26px">简历工坊 · 公开模板收集 + 在线撰写 A4 PDF</h1>
+      <div class="muted">收录 GitHub / Overleaf 主流量化与中文模板，内置 3 套可切换 ATS 打印排版，预置统计研二与项目 A / C / B STAR 草稿。</div>
+    </div>
+    <div class="row">
+      <button class="btn sm" id="exportPdfTop">导出 1 页 PDF</button>
+      <a class="btn sm" href="../sync.html">同步简历草稿到 GitHub</a>
+    </div>
+  </div>
+
+  <div class="rm-tabs no-print" role="tablist">
+    <button data-tab="editor" class="active">在线撰写简历（实时 A4 预览）</button>
+    <button data-tab="gallery">公开平台模板库（12 个精选）</button>
+    <button data-tab="guide">量化红线自检与 STAR 指南</button>
+  </div>
+
+  <section id="tab-editor"></section>
+  <section id="tab-gallery" hidden></section>
+  <section id="tab-guide" hidden></section>
+</main>
+
+<div class="toast" id="toast"></div>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日序量化 · 量化学习中心（云端版）</title>
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="../shared/cloud-sync.js"></script>
+<script defer src="../shared/pyodide-runtime.js"></script>
+<script defer src="assets/ace.js"></script>
+<script defer src="assets/mode-python.js"></script>
+<script defer src="assets/theme-tomorrow_night.js"></script>
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<header id="top">
+  <button type="button" id="menu" aria-label="打开课程目录" data-act="menu"></button>
+  <a href="../" class="brand" title="返回云端总览"><img src="assets/logo.svg" alt="">日序量化</a>
+  <nav id="nav" aria-label="主导航"></nav>
+  <div class="topRight"><a class="topSiteLink" href="../resume/">简历工坊</a><a class="topSiteLink" href="../sync.html" id="syncBadge">云端同步</a><span id="online"><i></i>浏览器 Python</span><button id="help" data-act="help" aria-label="使用帮助" title="使用帮助"></button></div>
+</header>
+<div id="shade" data-act="menu"></div>
+<aside id="rail" aria-label="八周课程目录"></aside>
+<main id="main"><p>正在载入云端课程数据…</p></main>
+<dialog id="modal"><div class="dialogTop"><strong id="dialogTitle"></strong><button data-act="close" aria-label="关闭">×</button></div><div id="dialogBody"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

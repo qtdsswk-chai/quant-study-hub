@@ -1,0 +1,25 @@
+..........s................................................s...s.....s.. [ 59%]
+..................................................                       [100%]
+=============================== warnings summary ===============================
+tests/test_readme_examples.py::test_readme_python_examples_run
+tests/test_efficient_frontier.py::test_max_sharpe_L2_reg_different_gamma
+tests/test_efficient_frontier.py::test_max_sharpe_L2_reg_different_gamma
+tests/test_efficient_frontier.py::test_max_sharpe_L2_reg_reduces_sharpe
+tests/test_efficient_frontier.py::test_max_sharpe_L2_reg_with_shorts
+  [临时副本]/portfolio/pypfopt/efficient_frontier/efficient_frontier.py:281: UserWarning: max_sharpe transforms the optimization problem so additional objectives may not work as expected.
+    warnings.warn(
+
+tests/test_efficient_frontier.py::test_min_volatility_sector_constraints
+  [临时副本]/portfolio/pypfopt/base/_base_optimizer.py:429: UserWarning: Sector constraints may not produce reasonable results if shorts are allowed.
+    warnings.warn(
+
+tests/test_efficient_frontier.py::test_max_sharpe_long_only
+  [临时副本]/portfolio/pypfopt/efficient_frontier/efficient_frontier.py:498: UserWarning: The risk_free_rate provided to portfolio_performance is different to the one used by max_sharpe. Using the previous value.
+    warnings.warn(
+
+tests/test_expected_returns.py: 10 warnings
+  /opt/anaconda3/lib/python3.14/site-packages/numpy/_core/_methods.py:53: RuntimeWarning: invalid value encountered in reduce
+    return umr_prod(a, axis, dtype, out, keepdims, initial, where)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+118 passed, 4 skipped, 17 warnings in 11.46s

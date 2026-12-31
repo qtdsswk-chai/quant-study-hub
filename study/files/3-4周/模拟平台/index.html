@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日序量化 · 本地实验室</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/style.css">
+<script defer src="/plotly.js"></script><script defer src="/static/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><img src="/static/logo.svg" alt="" width="34" height="34">日序量化</div>
+  <nav aria-label="实验室"><button data-page="backtest"><i data-icon="chart"></i>策略回测</button><button data-page="paper"><i data-icon="play"></i>模拟交易</button><button data-page="learn"><i data-icon="book"></i>学习手册</button></nav>
+  <div class="tools"><span class="local"><b></b>本地运行</span><button class="light" id="import"><i data-icon="upload"></i>导入 CSV</button></div>
+</div></header>
+<main class="wrap">
+<div id="error" role="alert" hidden></div>
+<section id="workspace">
+<div class="headline"><div><h1 id="title">双均线策略回测</h1><div class="subline" id="subtitle">正在读取本地日线…</div></div>
+<div class="actions"><button class="light" id="report"><i data-icon="download"></i>导出报告</button><button id="quick" class="primary">逐日模拟<i data-icon="arrow"></i></button></div></div>
+<div class="columns">
+<div class="workspace">
+  <section class="box metrics" id="metrics" aria-label="账户指标"></section>
+  <section class="box graph">
+    <div class="row"><h2 id="plotTitle">累计收益走势</h2><div class="switch" id="chartTabs"><button data-chart="ret">收益对比</button><button data-chart="price">价格与信号</button><button data-chart="dd">回撤</button></div></div>
+    <div class="legend" id="legend"></div>
+    <div id="plot" role="img" aria-label="时间序列图，可在下方切换至每日账户表查看数据"></div>
+    <div id="detail"><i data-icon="info"></i><span id="insight"></span></div>
+  </section>
+  <section class="box ledger"><div class="row"><div class="tabs"><button data-ledger="orders">订单明细</button><button data-ledger="daily">每日账户</button></div><button id="export" class="link"><i data-icon="download"></i>导出 CSV</button></div>
+    <div class="scroll" id="table"></div><button class="more" id="more" hidden>查看全部记录</button>
+  </section>
+</div>
+<aside>
+<form class="box form" id="settings">
+<div class="row"><h2><i data-icon="settings"></i>回测设置</h2><button class="link" id="reset" type="button">恢复默认</button></div>
+<label>行情数据<select id="source" name="source"><option value="vanke">万科 A · 000002.SZ</option><option value="google">Google · GOOG</option></select></label>
+<label>研究区间<select name="period" id="period"><option value="dev">开发段 · 前 70%</option><option value="test">留出段 · 后 30%</option><option value="all">全部样本</option></select></label>
+<div class="pair"><label>短均线<span class="unit"><input name="fast" type="number" min="1" max="499" value="5" required><em>日</em></span></label><label>长均线<span class="unit"><input name="slow" type="number" min="2" max="500" value="20" required><em>日</em></span></label></div>
+<div class="pair capital"><label>初始资金<input name="capital" type="number" min="100" max="1000000000" value="100000" required></label><label>每手股数<input name="lot" type="number" min="1" max="10000" value="100" required></label></div>
+<details id="costs"><summary>交易成本 <span id="costsummary"></span></summary>
+<div class="pair"><label>双边佣金 · bp<input name="commission" type="number" min="0" max="500" step="any" value="3" required></label><label>单边滑点 · bp<input name="slip" type="number" min="0" max="500" step="any" value="5" required></label><label>卖出税费 · bp<input name="tax" type="number" min="0" max="500" step="any" value="10" required></label><label>最低佣金<input name="minimum" type="number" min="0" max="1000" step="any" value="5" required></label></div>
+<p>1 bp = 0.01%。佣金设为 0 时不计最低佣金。费用均为练习假设。</p></details>
+<button class="primary wide" id="run" type="submit"><i data-icon="start"></i>运行回测</button>
+<p id="pending" hidden>设置已修改，运行后更新左侧结果。</p>
+</form>
+<section class="box form" id="account" hidden>
+<div class="row"><h2><i data-icon="play"></i>模拟账户</h2><button class="link" id="restart">重新开始</button></div>
+<div class="switch periods"><button data-mode="replay">历史回放</button><button data-mode="forward">手动跟踪</button></div>
+<div id="progress"></div><div id="quote"></div>
+<div id="tradeForm">
+<div id="decide">
+<div class="choices" id="choices"><button data-action="auto">跟随策略</button><button data-action="wait">保持不动</button><button data-action="buy">买入</button><button data-action="sell">卖出</button></div>
+<label id="lotWrap" hidden>交易手数<input type="number" id="lots" value="1" min="1" max="1000000"></label>
+<button id="step" class="primary wide">推进一个交易日</button>
+<button id="fastForward" class="light wide">跟随策略走 5 日</button>
+</div>
+<form id="settle" hidden><p id="ticket"></p><label>下一交易日<input type="date" id="nextDate" required></label>
+<div class="pair"><label>开盘价<input type="number" id="nextOpen" min=".01" step="any" required></label><label>收盘价<input type="number" id="nextClose" min=".01" step="any" required></label></div>
+<button class="primary wide" type="submit">录入行情并结算</button><button class="link wide" type="button" id="cancel">撤销待执行指令</button></form>
+</div>
+<div id="feedback" role="status"></div>
+</section>
+<section class="tip"><h3><i data-icon="book"></i><span id="tipTitle">策略怎么交易？</span></h3><p id="tipText"></p><button id="guide" class="link">阅读实验步骤<i data-icon="arrow"></i></button></section>
+</aside>
+</div></section>
+<section id="learn" hidden>
+<div class="headline"><div><h1>学习手册</h1><div class="subline">第一项研究 · 双均线能减少下跌期间的损失吗？</div></div><button id="goLab" class="primary">返回实验<i data-icon="arrow"></i></button></div>
+<div class="reading">
+<article class="box"><div class="row"><h2>从第一笔交易开始</h2><span id="stepsDone"></span></div>
+<p>一轮只改变一个条件。每完成一项，勾选旁边的方框。学习进度和模拟记录仅保存在当前浏览器。</p>
+<div id="lessons"></div>
+</article>
+<div><section class="box form"><h2>导入自己的行情</h2><p>一只标的一份 UTF-8 CSV，日期不能重复，开盘和收盘需采用相同的复权口径。系统会按日期排序。</p>
+<pre>date,open,close
+2024-01-02,10.0,10.2
+2024-01-03,10.3,10.1</pre>
+<p>也支持 trade_date 或中文列名。至少留出长均线窗口和一次成交。最多 1 MB、10,000 行。</p>
+<button id="sample" class="light wide"><i data-icon="download"></i>下载示例 CSV</button></section>
+<section class="tip"><h3>模型边界</h3><p>仅做多，整手交易。假设每日有足量流动性。未模拟涨跌停封单、分红、拆股、停牌、融资和真实市场冲击。买入持有也会支付交易成本。所有资金都是虚拟的。</p></section></div>
+</div></section>
+<footer>日序量化　/　本地教学模拟　·　不连接券商，不发送真实订单</footer>
+</main>
+<dialog id="csvDialog"><form id="csvForm"><div class="row"><h2>导入日线数据</h2><button class="link" type="button" id="dismiss" aria-label="关闭">关闭</button></div>
+<p>选择一个单标的 UTF-8 CSV。必需列为 date、open、close，或日期、开盘、收盘。数据只交给本机进程处理。</p>
+<input type="file" id="file" accept=".csv,text/csv" required><p>使用当前均线与成本参数，首次导入默认查看开发段。导入前请确认每手股数与费用假设。模拟中使用其他数据前请先导出记录。</p>
+<div id="importError" role="alert"></div><button class="primary wide" type="submit">校验并运行</button></form></dialog>
+</body></html>

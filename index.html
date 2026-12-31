@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日序量化 · 云端量化实习学习工作台</title>
+<link rel="stylesheet" href="shared/theme.css">
+<script defer src="shared/cloud-sync.js"></script>
+<style>
+  .hero {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 55%, #134e4a 100%);
+    color: #fff; border-radius: 18px; padding: 34px 32px; margin-bottom: 22px;
+    box-shadow: 0 18px 42px rgba(15, 72, 68, 0.22);
+    display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; align-items: center;
+  }
+  .hero h1 { margin: 6px 0 10px; font-size: 32px; line-height: 1.25; }
+  .hero p { margin: 0 0 18px; opacity: .92; font-size: 15px; }
+  .hero-tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; opacity: .82; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi {
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+    border-radius: 13px; padding: 14px 16px;
+  }
+  .kpi b { display: block; font-size: 26px; line-height: 1.15; }
+  .kpi span { font-size: 12.5px; opacity: .88; }
+  .mod-card { display: flex; flex-direction: column; gap: 10px; transition: transform .15s, border-color .15s; }
+  .mod-card:hover { transform: translateY(-2px); border-color: var(--teal); }
+  .mod-icon {
+    width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+    background: var(--teal-soft); color: var(--teal-2); font-size: 18px; font-weight: 800;
+  }
+  .mod-card h2 { margin: 0; font-size: 19px; }
+  .mod-card p { margin: 0; color: var(--muted); font-size: 13.5px; flex: 1; }
+  .roadmap-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .roadmap-tbl th, .roadmap-tbl td { padding: 10px 12px; border-bottom: 1px solid #e6eeec; text-align: left; }
+  .roadmap-tbl th { background: #f4f8f7; color: var(--muted); font-weight: 700; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding: 24px 20px; }
+    .hero h1 { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<header class="hub-header">
+  <a href="./" class="hub-brand"><span class="dot">量</span>日序量化 · 云端工作台</a>
+  <nav class="hub-nav">
+    <a href="./" class="active">总览</a>
+    <a href="./study/">量化学习</a>
+    <a href="./practice/">笔面试题库</a>
+    <a href="./resume/">简历工坊</a>
+    <a href="./sync.html">云端同步</a>
+  </nav>
+  <a class="hub-sync-pill" href="./sync.html" id="syncPill">GitHub 同步</a>
+</header>
+
+<main class="hub-wrap">
+  <section class="hero">
+    <div>
+      <div class="hero-tag">Statistics MS → Quant Internship · GitHub Pages Cloud Hub</div>
+      <h1>一个网址，跨电脑完成<br>量化学习、刷题、简历与同步</h1>
+      <p>完全静态托管，无需本地起服务。纯 Python / NumPy / Pandas 代码由浏览器端 <b>Pyodide WebAssembly</b> 实时执行与判题；进度、草稿、自建题目与简历版本可通过 <b>GitHub 私密 Gist / 仓库</b> 一键跨设备同步。</p>
+      <div class="row">
+        <a class="btn" style="background:#fff;color:#0f766e;border:none" href="./study/">进入量化学习中心 →</a>
+        <a class="btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)" href="./practice/">开始笔面试刷题</a>
+        <a class="btn" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)" href="./resume/">打开简历工坊</a>
+      </div>
+    </div>
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi"><b>—</b><span>主课完成天数</span></div>
+      <div class="kpi"><b>—</b><span>戒 AI 微练通过</span></div>
+      <div class="kpi"><b>—</b><span>笔面试已掌握</span></div>
+      <div class="kpi"><b>—</b><span>今日到期复习</span></div>
+    </div>
+  </section>
+
+  <section class="grid-2" style="margin-bottom:22px">
+    <article class="card mod-card">
+      <div class="between"><div class="mod-icon">学</div><span class="badge">镜像自 8796</span></div>
+      <h2>量化学习中心</h2>
+      <p>覆盖 56 天课程（34 天核心必修）、15 道戒 AI 自动断言微练（含 A 股印花税减半/缓冲带/IR）、13 本 Jupyter 笔记本逐格运行、纯前端万科 A/GOOG 模拟交易台、项目 A/C/B 源码与数据结果表。</p>
+      <div class="row">
+        <a class="btn primary sm" href="./study/#today">今日总览</a>
+        <a class="btn sm" href="./study/#drills">戒 AI 微练</a>
+        <a class="btn sm" href="./study/#lab">项目实验室</a>
+        <a class="btn sm" href="./study/#library">资料库</a>
+      </div>
+    </article>
+
+    <article class="card mod-card">
+      <div class="between"><div class="mod-icon">题</div><span class="badge">镜像自 8797</span></div>
+      <h2>笔面试练习室</h2>
+      <p>整合 56 道手册与 A 股多因子核心题（支持 15 家机构筛选）、48 道自动判题编程题（Q7–Q18 纯 Python 量化高频题，浏览器直接跑 6 组用例）、112 道扩展口述题、25 分钟模拟面试与间隔复习队列。</p>
+      <div class="row">
+        <a class="btn primary sm" href="./practice/#manual/1">手册 56 题</a>
+        <a class="btn sm" href="./practice/#code/37">量化编程 Q7–Q18</a>
+        <a class="btn sm" href="./practice/#mock">模拟面试</a>
+        <a class="btn sm" href="./practice/#review">复习清单</a>
+      </div>
+    </article>
+
+    <article class="card mod-card">
+      <div class="between"><div class="mod-icon">历</div><span class="badge amber">新增升级</span></div>
+      <h2>简历工坊（模板库 + 在线 A4 编辑器）</h2>
+      <p>汇总 GitHub / Overleaf 12 个精选公开模板（Jake's Resume、billryan、Deedy、RenderCV、Reactive Resume 等），内置 3 套 ATS 友好一页 A4 排版与项目 A/C/B STAR 草稿，实时检测溢出与量化指标，支持导出 PDF / LaTeX / Markdown / JSON。</p>
+      <div class="row">
+        <a class="btn primary sm" href="./resume/">立即撰写一页简历</a>
+        <span class="small" id="resumeMeta">自动保存在浏览器</span>
+      </div>
+    </article>
+
+    <article class="card mod-card">
+      <div class="between"><div class="mod-icon">同</div><span class="badge">私密 Gist / Repo</span></div>
+      <h2>GitHub 跨设备同步中心</h2>
+      <p>把学习进度、代码草稿、笔面试打卡、自定义加题和简历版本一键双向同步到你的 <b>私密 GitHub Gist 或私有仓库</b>（Token 仅存当前浏览器，不上传代码库），并兼容本地 <code>8796</code> / <code>8797</code> JSON 备份互通。</p>
+      <div class="row">
+        <a class="btn primary sm" href="./sync.html">打开同步中心</a>
+        <button class="btn sm" id="quickExport">导出全站备份</button>
+      </div>
+    </article>
+  </section>
+
+  <section class="card" style="margin-bottom:22px">
+    <div class="between" style="margin-bottom:10px">
+      <h2 style="margin:0;font-size:20px">统计研二零基础 → 第一段量化实习：6 阶段执行路线</h2>
+      <span class="small" id="buildInfo"></span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="roadmap-tbl">
+        <thead><tr><th>阶段</th><th>建议时间</th><th>核心动作</th><th>直达入口</th></tr></thead>
+        <tbody>
+          <tr><td><b>1 · 先写简历 v0.1</b></td><td>第 1 天（45 min）</td><td>用真实统计课程课题先导出一页 PDF，不要等项目做完再写</td><td><a href="./resume/">简历工坊 →</a></td></tr>
+          <tr><td><b>2 · 戒 AI 编程基础</b></td><td>第 1 周</td><td>勾「只看核心必修」过完 D1–D14，按五步法通关微练 d1–d15</td><td><a href="./study/#drills">戒 AI 微练 →</a></td></tr>
+          <tr><td><b>3 · A 股制度与防前视</b></td><td>第 2 周初</td><td>读《A股与中证500手册》+ 跑 EP 错行反例 Notebook + 刷 A1–A8</td><td><a href="./practice/#manual/49">A股考点 A1–A8 →</a></td></tr>
+          <tr><td><b>4 · 2 主 + 1 审计项目</b></td><td>第 2–3 周</td><td>吃透项目 A（收缩/条件数）+ 项目 C（Rank IC/负控制）+ 项目 B（审计）</td><td><a href="./study/#lab">项目实验室 →</a></td></tr>
+          <tr><td><b>5 · 笔面试与模拟</b></td><td>第 3–4 周</td><td>每天 2–3 道手册题 + 刷透 Q7–Q18 + 每周 2 次 25 分钟模拟面试</td><td><a href="./practice/#mock">模拟面试 →</a></td></tr>
+          <tr><td><b>6 · 首批投递与复盘</b></td><td>第 3 周起持续</td><td>发出 5–10 份简历，面试后把真题加进自建题库并同步 GitHub</td><td><a href="./sync.html">同步与备份 →</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="small" style="text-align:center;line-height:1.8">
+    开源致谢：包含的示例研究来自 MIT 许可的 <code>PyPortfolioOpt</code>（Robert Andrew Martin）与 <code>pairs-trading-research</code>（Chaitanya Gupta）。<br>
+    安全提示：本静态站不采集任何个人数据；GitHub 同步 Token 仅存储在当前浏览器 <code>localStorage</code> 并直连 <code>api.github.com</code>。重型回测（cvxpy / backtesting / SHA-256 校验）请仍在本机 <code>8796</code> 运行。
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const s = window.QuantSync.getStats();
+  const kpis = [
+    [s.studyDone + ' / 56', '主课完成天数'],
+    [s.drillsDone + ' / 15+', '戒 AI 微练通过'],
+    [s.practiceDone, '笔面试已掌握（含编程 ' + s.practiceCodeDone + '）'],
+    [s.dueCount, '今日到期复习队列'],
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  if (s.resumeVersions) {
+    document.getElementById('resumeMeta').textContent = `已存 ${s.resumeVersions} 个简历版本` + (s.resumeUpdated ? ` · 更新于 ${s.resumeUpdated}` : '');
+  }
+  const pill = document.getElementById('syncPill');
+  if (s.lastSyncAt) pill.textContent = '已同步 ' + s.lastSyncAt.slice(5, 16);
+  else { pill.textContent = '未配置同步'; pill.classList.add('warn'); }
+  document.getElementById('quickExport').onclick = () => window.QuantSync.exportUnified();
+  try {
+    const meta = await (await fetch('./shared/build-meta.json')).json();
+    document.getElementById('buildInfo').textContent = `最近构建：${meta.builtAt}` + (meta.excludePdfs ? ' · 公开无 PDF 模式' : ' · 完整含 PDF 模式');
+  } catch {}
+});
+</script>
+</body>
+</html>
