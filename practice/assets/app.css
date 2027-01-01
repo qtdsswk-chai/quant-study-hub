@@ -15,7 +15,7 @@
 #answer math{font-family:"Latin Modern Math","STIX Two Math","Cambria Math",math;font-size:1.08em}
 #answer math[display=block]{min-width:max-content;margin:auto}
 #answer .walk{border-left:3px solid #77a48e;padding-left:14px}
-#answer .follow b{display:block;line-height:1.7}
+#answer .follow>b{display:block;line-height:1.7}
 #answer .follow p+b{margin-top:16px}
 #answer .check{margin:16px 0 24px;line-height:1.8}
 #answer .samplecode{max-width:100%;margin:12px 0;white-space:pre;overflow:auto;padding:14px;background:#f3f7f8;font:13px/1.65 Menlo,monospace;border-radius:8px}
@@ -44,12 +44,12 @@
 .chip:hover{background:#d1ebde;text-decoration:none}
 .firm{background:#edf2fb;color:#2e4f82}
 .promptBox{margin:10px 0 14px;padding:14px 16px;background:#f5f9f6;border-left:3.5px solid var(--green);border-radius:8px}
-.promptBox strong{display:block;color:var(--green);font-size:12px;margin-bottom:4px}
+.promptBox>strong{display:block;color:var(--green);font-size:12px;margin-bottom:4px}
 .promptBox p{font-size:14.5px;margin:0}
 .topicLine{font-size:13px;color:#4a5e55;margin-bottom:10px}
 .stepList{margin:8px 0 0;padding-left:20px;line-height:1.85;font-size:13px;color:#395046}
 .manualAns{margin:16px 0 12px;padding:14px 16px;background:#ebf6ef;border:1px solid #c6e3d3;border-radius:10px}
-.manualAns strong{display:block;color:var(--green);margin-bottom:4px}
+.manualAns>strong{display:block;color:var(--green);margin-bottom:4px}
 .manualAns p{margin:0;line-height:1.85}
 .linksRow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 .scoreBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;padding:13px 14px;border-radius:10px;background:#f5f7f6;border:1px solid var(--line);font-size:12.5px}
@@ -79,7 +79,7 @@ header nav{gap:clamp(10px,1.8vw,28px)}
 .docsLibPane h2{font-size:16px}
 .uploadZone{margin:12px 0;padding:13px 15px;border:2px dashed #c1dbd0;border-radius:10px;background:#f4faf7}
 .uploadZone.drag{border-color:var(--green);background:#e3f5ed}
-.uploadZone strong{display:flex;align-items:center;gap:6px;font-size:13px}
+.uploadZone>strong{display:flex;align-items:center;gap:6px;font-size:13px}
 .uploadZone p{margin:5px 0 8px;font-size:12px}
 .uploadRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .uploadRow select{height:34px;border:1px solid #c9dcd4;border-radius:7px;padding:0 8px;background:#fff;font-size:12px}

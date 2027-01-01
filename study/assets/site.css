@@ -17,6 +17,7 @@ h3{font-size:16px;line-height:1.45}
 p{line-height:1.85;overflow-wrap:anywhere}
 svg.ico{flex:none;display:inline-block;vertical-align:middle}
 svg,img{max-width:100%}
+.katex svg{max-width:none!important}
 pre,code{font-family:var(--mono);font-size:.92em}
 code{color:#176d62;background:#eaf6f2;padding:.1em .32em;border-radius:4px;overflow-wrap:anywhere}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75}
@@ -357,13 +358,13 @@ dialog::backdrop{background:#142b3a61;backdrop-filter:blur(3px)}
 .trackCard{display:block;text-align:left;padding:18px 20px;border:1.5px solid var(--line);background:#fff}
 .trackCard:hover{border-color:#93c8b9}
 .trackCard.sel{border-color:var(--green);background:#f3fbf7;box-shadow:0 0 0 3px #dff3ea}
-.trackCard strong{display:block;font-size:14.5px;color:#153c34;margin-bottom:6px}
+.trackCard>strong{display:block;font-size:14.5px;color:#153c34;margin-bottom:6px}
 .trackCard p{font-size:12.5px;color:#53686f;margin-bottom:8px;line-height:1.65}
 .trackCard ul{margin:0;padding-left:17px;font-size:12px;color:#405a54;line-height:1.7}
 .checkRow{display:flex;align-items:flex-start;gap:12px;padding:14px 18px;border-bottom:1px solid #e9eeef;cursor:pointer}
 .checkRow:last-child{border:0}
 .checkRow input{margin-top:4px;accent-color:var(--green);width:16px;height:16px}
-.checkRow b{display:block;font-size:14px;color:#1e363c}
+.checkRow>div>b{display:block;font-size:14px;color:#1e363c}
 .checkRow small{display:block;font-size:12.5px;color:#62757d;margin-top:2px}
 .checkRow.ok b{text-decoration:line-through;color:#738b86}
 .wkBadge{font:600 11px var(--mono);background:#e3f3ed;color:var(--green);padding:2px 7px;border-radius:5px;white-space:nowrap;margin-top:2px}
@@ -378,7 +379,7 @@ dialog::backdrop{background:#142b3a61;backdrop-filter:blur(3px)}
 .drillRow{width:100%;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;gap:9px;padding:10px 11px;border-radius:8px;color:#3d5157;margin:2px 0}
 .drillRow:hover{background:#f2f8f5}
 .drillRow.sel{background:#e0f3ec;color:#066855}
-.drillRow b{display:block;font-size:13px;line-height:1.4}
+.drillRow>div>b{display:block;font-size:13px;line-height:1.4}
 .drillRow small{font-size:11.5px;color:#6b7f84}
 .drillRow svg{color:var(--green);margin-top:2px}
 .emptyDot{width:13px;height:13px;border-radius:50%;border:1.5px solid #bdd0c9;margin-top:3px;flex:none}
@@ -500,7 +501,7 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowSearchRow{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-bottom:1px solid #edf2f3;color:var(--ink)}
 .knowSearchRow:last-child{border:0}
 .knowSearchRow:hover{background:#f3faf7}
-.knowSearchRow b{display:block;font-size:13.8px}
+.knowSearchRow>div>b{display:block;font-size:13.8px}
 .knowSearchRow small{display:block;font-size:12px;color:#5a7076;margin-top:2px;line-height:1.5}
 .knowSearchRow>div{flex:1;min-width:0}
 
@@ -532,11 +533,12 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowProse .katex{font-size:1.03em}
 .knowDerivList{display:flex;flex-direction:column;gap:12px}
 .knowDerivCard{background:#fbfefd;border:1px solid #dceae5;border-radius:10px;padding:13px 16px}
-.knowDerivCard strong{display:block;font-size:13.8px;color:#153d37;margin-bottom:7px}
+.knowDerivCard>strong{display:block;font-size:13.8px;color:#153d37;margin-bottom:7px}
 .knowDerivCard .knowSubFormula{margin:0 0 8px;padding:10px 12px}
+.knowInlineProof{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .knowAppGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .knowAppCard{background:#f5faf8;border:1px solid #d5e8e1;border-radius:10px;padding:12px 14px}
-.knowAppCard b{display:block;font-size:13.5px;color:#0e5c50;margin-bottom:5px}
+.knowAppCard>b{display:block;font-size:13.5px;color:#0e5c50;margin-bottom:5px}
 .knowAppCard p{font-size:13.2px;line-height:1.72;color:#354c52;margin:0}
 .knowExampleBox{background:#f2f8ff;border:1px solid #c9dff5;border-radius:10px;padding:14px 16px}
 .knowExampleBox>strong{display:inline-flex;align-items:center;gap:6px;color:#164c82;font-size:13.8px;margin-bottom:7px}
@@ -549,11 +551,12 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowProofBody{margin-top:10px}
 .knowProofBody .knowSubFormula{margin:0 0 9px;padding:12px 14px;background:#fff}
 .knowArticle strong,.knowProse strong{color:#0f2e2a;font-weight:700}
+.knowProse strong,.knowProse b,.knowIvAns strong,.knowIvAns b,.knowAppCard p strong,.knowAppCard p b,.knowTrapBanner p strong,.knowTrapBanner p b,.knowDerivCard p strong,.knowDerivCard p b,.knowProofBody p strong,.knowProofBody p b{display:inline!important;margin:0!important;font-size:inherit!important}
 .knowIvBox{border:1px solid #dce6e4;border-radius:9px;padding:10px 14px;margin-bottom:9px;background:#fff}
 .knowIvBox summary{font-size:13.8px;color:#1d353b;line-height:1.55}
 .knowIvAns{margin-top:9px;padding-top:9px;border-top:1px dashed #d5e1df;font-size:13.6px;line-height:1.82;color:#2c4a45}
 .knowTrapBanner{background:#fff8eb;border:1px solid #f0d093;border-left:4px solid #d98d1a;border-radius:9px;padding:13px 16px}
-.knowTrapBanner strong{display:block;color:#8a450b;font-size:13.8px;margin-bottom:5px}
+.knowTrapBanner>strong{display:block;color:#8a450b;font-size:13.8px;margin-bottom:5px}
 .knowTrapBanner p{margin:0;color:#6e3a10;font-size:13.6px;line-height:1.75}
 .knowNotePanel{background:#f8fbfa;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
 .knowNotePanel strong{font-size:13.5px;color:#1d3d37}

@@ -643,25 +643,23 @@ function renderKnowledge(){
      <button class="${ok?'checked':'plain'}" data-act="toggleKnowDone" data-id="${esc(curItem.id)}">${ic(ok?'done':'check',16)}${ok?'已掌握 · 撤销':'标记本章已掌握'}</button>
     </div>
 
-    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}</section>`:''}
+    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}${(curItem.mainProofs||[]).length?`<div class="knowInlineProof">${curItem.mainProofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div>`:''}</section>`:''}
 
     ${curItem.basics?`<section class="knowSec"><div class="knowBasicsBox"><strong>${ic('book',15)} 零基础概念补课（快速唤起记忆）</strong><div class="knowProse">${fmtRichMath(curItem.basics)}</div></div></section>`:''}
 
     ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><p class="knowProse">${fmtRichMath(curItem.intuition)}</p></section>`:''}
 
-    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<p class="knowProse">${fmtRichMath(dv.note)}</p></div>`).join('')}</div></section>`:''}
+    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点（公式 → 推导）</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<p class="knowProse">${fmtRichMath(dv.note)}</p>${(dv.proofs||[]).length?`<div class="knowInlineProof">${dv.proofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div>`:''}</div>`).join('')}</div></section>`:''}
 
-    ${(curItem.proof||[]).length?`<section class="knowSec"><h3>三、详细证明与逐步推导过程（点击可折叠/展开）</h3><div class="knowDerivList">${curItem.proof.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div></section>`:''}
+    <section class="knowSec"><h3>三、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
 
-    <section class="knowSec"><h3>${(curItem.proof||[]).length?'四':'三'}、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
-
-    <section class="knowSec"><h3>${(curItem.proof||[]).length?'五':'四'}、量化与金融实战用途</h3>
+    <section class="knowSec"><h3>四、量化与金融实战用途</h3>
      ${(curItem.quantApplications||[]).length?`<div class="knowAppGrid">${curItem.quantApplications.map(qa=>`<div class="knowAppCard"><b>${esc(qa.scene)}</b><p>${fmtRichMath(qa.detail)}</p></div>`).join('')}</div>`:`<p class="knowProse">${fmtRichMath(curItem.quantUse)}</p>`}
     </section>
 
     ${curItem.example?`<section class="knowSec"><div class="knowExampleBox"><strong>${ic('bulb',15)} ${esc(curItem.example.title)}</strong><p class="knowProse">${fmtRichMath(curItem.example.body)}</p></div></section>`:''}
 
-    ${(curItem.interview||[]).length?`<section class="knowSec"><h3>${(curItem.proof||[]).length?'六':'五'}、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
+    ${(curItem.interview||[]).length?`<section class="knowSec"><h3>五、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
 
     <section class="knowSec"><div class="knowTrapBanner"><strong>常见陷阱与防坑自检</strong><p>${fmtRichMath(curItem.trap)}</p></div></section>
 
