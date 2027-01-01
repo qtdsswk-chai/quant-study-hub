@@ -529,8 +529,11 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowSec{margin-bottom:22px}
 .knowSec h3{font-size:16.5px;color:#15423a;margin:0 0 10px;padding-left:10px;border-left:3.5px solid var(--green)}
 .knowSecLabel{font-size:12px;font-weight:650;color:#4f706a;margin-bottom:6px;letter-spacing:.3px}
-.knowProse{font-size:14.2px;line-height:1.88;color:#2c4248;margin:0}
+.knowProse{font-size:14.2px;line-height:2.0;color:#2c4248;margin:0}
 .knowProse .katex{font-size:1.03em}
+.knowBulletList{margin:7px 0 9px;padding-left:20px;list-style-type:disc}
+.knowBulletList li{margin:4px 0;line-height:2.0;color:inherit}
+.knowBulletList li::marker{color:#111;font-size:.92em}
 .knowDerivList{display:flex;flex-direction:column;gap:12px}
 .knowDerivCard{background:#fbfefd;border:1px solid #dceae5;border-radius:10px;padding:13px 16px}
 .knowDerivCard>strong{display:block;font-size:13.8px;color:#153d37;margin-bottom:7px}
@@ -539,7 +542,7 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowAppGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .knowAppCard{background:#f5faf8;border:1px solid #d5e8e1;border-radius:10px;padding:12px 14px}
 .knowAppCard>b{display:block;font-size:13.5px;color:#0e5c50;margin-bottom:5px}
-.knowAppCard p{font-size:13.2px;line-height:1.72;color:#354c52;margin:0}
+.knowAppCard p,.knowAppCard .knowProse{font-size:13.2px;line-height:1.86;color:#354c52;margin:0}
 .knowExampleBox{background:#f2f8ff;border:1px solid #c9dff5;border-radius:10px;padding:14px 16px}
 .knowExampleBox>strong{display:inline-flex;align-items:center;gap:6px;color:#164c82;font-size:13.8px;margin-bottom:7px}
 .knowBasicsBox{background:#f5f7ff;border:1px solid #d1dbf7;border-left:4px solid #3f66c4;border-radius:10px;padding:14px 16px}
@@ -551,13 +554,13 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowProofBody{margin-top:10px}
 .knowProofBody .knowSubFormula{margin:0 0 9px;padding:12px 14px;background:#fff}
 .knowArticle strong,.knowProse strong{color:#0f2e2a;font-weight:700}
-.knowProse strong,.knowProse b,.knowIvAns strong,.knowIvAns b,.knowAppCard p strong,.knowAppCard p b,.knowTrapBanner p strong,.knowTrapBanner p b,.knowDerivCard p strong,.knowDerivCard p b,.knowProofBody p strong,.knowProofBody p b{display:inline!important;margin:0!important;font-size:inherit!important}
+.knowProse strong,.knowProse b,.knowBulletList li strong,.knowBulletList li b,.knowIvAns strong,.knowIvAns b,.knowAppCard .knowProse strong,.knowAppCard .knowProse b,.knowTrapBanner .knowProse strong,.knowTrapBanner .knowProse b,.knowDerivCard .knowProse strong,.knowDerivCard .knowProse b,.knowProofBody .knowProse strong,.knowProofBody .knowProse b{display:inline!important;margin:0!important;font-size:inherit!important}
 .knowIvBox{border:1px solid #dce6e4;border-radius:9px;padding:10px 14px;margin-bottom:9px;background:#fff}
 .knowIvBox summary{font-size:13.8px;color:#1d353b;line-height:1.55}
-.knowIvAns{margin-top:9px;padding-top:9px;border-top:1px dashed #d5e1df;font-size:13.6px;line-height:1.82;color:#2c4a45}
+.knowIvAns{margin-top:9px;padding-top:9px;border-top:1px dashed #d5e1df;font-size:13.6px;line-height:1.95;color:#2c4a45}
 .knowTrapBanner{background:#fff8eb;border:1px solid #f0d093;border-left:4px solid #d98d1a;border-radius:9px;padding:13px 16px}
 .knowTrapBanner>strong{display:block;color:#8a450b;font-size:13.8px;margin-bottom:5px}
-.knowTrapBanner p{margin:0;color:#6e3a10;font-size:13.6px;line-height:1.75}
+.knowTrapBanner p,.knowTrapBanner .knowProse{margin:0;color:#6e3a10;font-size:13.6px;line-height:1.88}
 .knowNotePanel{background:#f8fbfa;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
 .knowNotePanel strong{font-size:13.5px;color:#1d3d37}
 .knowNotePanel textarea{width:100%;min-height:86px;margin-top:8px;padding:9px 11px;border:1px solid #cadcd5;border-radius:8px;font-size:13px;line-height:1.6;background:#fff;resize:vertical}

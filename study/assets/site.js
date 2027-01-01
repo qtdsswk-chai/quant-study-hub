@@ -28,11 +28,19 @@ const paths={
 function ic(k,n=18){return `<svg class="ico" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const fmt=s=>fmtMath(s);
+function enforceLimits(tex){
+ let s=String(tex||'');
+ s=s.replace(/\\arg\s*\\(max|min)(?![a-zA-Z])(?!\s*\\limits)(?=\s*[_^])/g,'\\operatorname*{arg\\,$1}\\limits');
+ s=s.replace(/\\operatorname\{\s*plim\s*\}(?=\s*[_^])/g,'\\operatorname*{plim}\\limits');
+ s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
+ return s;
+}
 function renderKatex(tex,display=false){
+ const norm=enforceLimits(tex.trim());
  if(window.katex&&typeof window.katex.renderToString==='function'){
-  try{return window.katex.renderToString(tex.trim(),{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
+  try{return window.katex.renderToString(norm,{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
  }
- return `<span class="mathFallback">${esc(tex.trim())}</span>`;
+ return `<span class="mathFallback">${esc(norm)}</span>`;
 }
 function fmtMath(s){
  const raw=String(s??'');
@@ -48,7 +56,34 @@ function fmtMath(s){
  return work.replace(/\u0000T(\d+)\u0000/g,(_,i)=>slots[+i]??'');
 }
 function fmtRichMath(s){
- return fmtMath(s).replace(/\n/g,'<br>');
+ const raw=String(s??'');
+ const lines=raw.split('\n');
+ let html='',inList=false,inDisplay=false,dispBuf=[];
+ const closeList=()=>{if(inList){html+='</ul>';inList=false}};
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  const t=line.trim();
+  if(inDisplay){
+   dispBuf.push(line);
+   if(t.includes('$$')){closeList();html+=fmtMath(dispBuf.join('\n'));dispBuf=[];inDisplay=false}
+   continue;
+  }
+  const ddCount=(line.match(/\$\$/g)||[]).length;
+  if(ddCount===1){closeList();dispBuf=[line];inDisplay=true;continue}
+  const bullet=line.match(/^\s*[-•]\s+(.*)$/);
+  if(bullet){
+   if(!inList){html+='<ul class="knowBulletList">';inList=true}
+   html+=`<li>${fmtMath(bullet[1])}</li>`;
+   continue;
+  }
+  closeList();
+  if(!t){if(html&&!html.endsWith('<br>')&&!html.endsWith('</ul>'))html+='<br>';continue}
+  if(html&&!html.endsWith('</ul>')&&!html.endsWith('<br>'))html+='<br>';
+  html+=fmtMath(line);
+ }
+ if(inDisplay)html+=fmtMath(dispBuf.join('\n'));
+ closeList();
+ return html;
 }
 function renderFormulaBlock(it){
  const raw=String(it.formula||'').trim();
@@ -643,25 +678,25 @@ function renderKnowledge(){
      <button class="${ok?'checked':'plain'}" data-act="toggleKnowDone" data-id="${esc(curItem.id)}">${ic(ok?'done':'check',16)}${ok?'已掌握 · 撤销':'标记本章已掌握'}</button>
     </div>
 
-    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}${(curItem.mainProofs||[]).length?`<div class="knowInlineProof">${curItem.mainProofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div>`:''}</section>`:''}
+    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}${(curItem.mainProofs||[]).length?`<div class="knowInlineProof">${curItem.mainProofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</section>`:''}
 
     ${curItem.basics?`<section class="knowSec"><div class="knowBasicsBox"><strong>${ic('book',15)} 零基础概念补课（快速唤起记忆）</strong><div class="knowProse">${fmtRichMath(curItem.basics)}</div></div></section>`:''}
 
-    ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><p class="knowProse">${fmtRichMath(curItem.intuition)}</p></section>`:''}
+    ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><div class="knowProse">${fmtRichMath(curItem.intuition)}</div></section>`:''}
 
-    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点（公式 → 推导）</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<p class="knowProse">${fmtRichMath(dv.note)}</p>${(dv.proofs||[]).length?`<div class="knowInlineProof">${dv.proofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div>`:''}</div>`).join('')}</div></section>`:''}
+    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点（公式 → 推导）</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<div class="knowProse">${fmtRichMath(dv.note)}</div>${(dv.proofs||[]).length?`<div class="knowInlineProof">${dv.proofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</div>`).join('')}</div></section>`:''}
 
-    <section class="knowSec"><h3>三、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
+    <section class="knowSec"><h3>三、核心知识点梳理</h3><div class="knowProse">${fmtRichMath(curItem.points)}</div></section>
 
     <section class="knowSec"><h3>四、量化与金融实战用途</h3>
-     ${(curItem.quantApplications||[]).length?`<div class="knowAppGrid">${curItem.quantApplications.map(qa=>`<div class="knowAppCard"><b>${esc(qa.scene)}</b><p>${fmtRichMath(qa.detail)}</p></div>`).join('')}</div>`:`<p class="knowProse">${fmtRichMath(curItem.quantUse)}</p>`}
+     ${(curItem.quantApplications||[]).length?`<div class="knowAppGrid">${curItem.quantApplications.map(qa=>`<div class="knowAppCard"><b>${esc(qa.scene)}</b><div class="knowProse">${fmtRichMath(qa.detail)}</div></div>`).join('')}</div>`:`<div class="knowProse">${fmtRichMath(curItem.quantUse)}</div>`}
     </section>
 
-    ${curItem.example?`<section class="knowSec"><div class="knowExampleBox"><strong>${ic('bulb',15)} ${esc(curItem.example.title)}</strong><p class="knowProse">${fmtRichMath(curItem.example.body)}</p></div></section>`:''}
+    ${curItem.example?`<section class="knowSec"><div class="knowExampleBox"><strong>${ic('bulb',15)} ${esc(curItem.example.title)}</strong><div class="knowProse">${fmtRichMath(curItem.example.body)}</div></div></section>`:''}
 
     ${(curItem.interview||[]).length?`<section class="knowSec"><h3>五、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
 
-    <section class="knowSec"><div class="knowTrapBanner"><strong>常见陷阱与防坑自检</strong><p>${fmtRichMath(curItem.trap)}</p></div></section>
+    <section class="knowSec"><div class="knowTrapBanner"><strong>常见陷阱与防坑自检</strong><div class="knowProse">${fmtRichMath(curItem.trap)}</div></div></section>
 
     ${(curItem.links||[]).length?`<section class="knowSec"><div class="flex wrap" style="gap:8px"><span class="small" style="font-weight:600">联动站内练习：</span>${curItem.links.map(lk=>{const href=knowHref(lk.href);const ext=href.startsWith('http');return `<a class="chip" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${esc(lk.label)}${ext?' ↗':' →'}</a>`}).join('')}</div></section>`:''}
 
@@ -916,9 +951,7 @@ function md(s){
    html+=table(cols,rows);continue;
   }
   if(t.startsWith('![')&&t.includes('分段净值.png')){html+='<img alt="三阶段净值" src="'+fileURL('7-8周/研究结果/分段净值.png')+'">';continue}
-  const title=t.match(/^(#{1,4})\s+(.*)/),tag=title?'h'+Math.min(4,title[1].length+1):t.startsWith('> ')?'blockquote':t.startsWith('- ')?'p':'p';
-  const body=title?title[2]:t.startsWith('> ')?t.slice(2):t;
-  const content=fmt(body).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,rel)=>{
+  const mdLink=s=>fmt(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,rel)=>{
    if(rel==='http://127.0.0.1:8765/')return '<a href="./simulator.html" target="_blank" rel="noopener">浏览器模拟交易台</a>';
    if(rel.startsWith('https://')||rel.startsWith('http://'))return `<a target="_blank" rel="noopener noreferrer" href="${rel}">${label}</a>`;
    try{
@@ -929,7 +962,14 @@ function md(s){
     return `<button class="inlineLink" data-act="file" data-name="${esc(p)}">${label}</button>`;
    }catch{return label}
   });
-  html+=`<${tag}>${content}</${tag}>`;
+  if(t.startsWith('- ')||t.startsWith('• ')){
+   const items=[];
+   while(i<lines.length&&(lines[i].trim().startsWith('- ')||lines[i].trim().startsWith('• '))){items.push(`<li>${mdLink(lines[i].trim().slice(2))}</li>`);i++}
+   i--;html+=`<ul class="knowBulletList">${items.join('')}</ul>`;continue;
+  }
+  const title=t.match(/^(#{1,4})\s+(.*)/),tag=title?'h'+Math.min(4,title[1].length+1):t.startsWith('> ')?'blockquote':'p';
+  const body=title?title[2]:t.startsWith('> ')?t.slice(2):t;
+  html+=`<${tag}>${mdLink(body)}</${tag}>`;
  }
  if(inCode)html+=`<pre class="source">${esc(codeBuf.join('\n'))}</pre>`;
  return html;
