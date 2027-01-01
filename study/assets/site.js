@@ -47,12 +47,20 @@ function fmtMath(s){
   }).join('');
  }).join('');
 }
+function fmtRichMath(s){
+ return fmtMath(s).replace(/\n/g,'<br>');
+}
 function renderFormulaBlock(it){
  const raw=String(it.formula||'').trim();
  if(!raw)return '';
  if(it.formulaKind==='code')return `<div class="knowFormula knowCode"><code>${esc(raw)}</code></div>`;
  const tex=(raw.startsWith('$$')&&raw.endsWith('$$'))?raw.slice(2,-2).trim():raw;
  return `<div class="knowFormula knowLatex">${renderKatex(tex,true)}</div>`;
+}
+function renderTexBox(tex){
+ const raw=String(tex||'').trim();
+ const inner=(raw.startsWith('$$')&&raw.endsWith('$$'))?raw.slice(2,-2).trim():raw;
+ return `<div class="knowFormula knowLatex knowSubFormula">${renderKatex(inner,true)}</div>`;
 }
 window.addEventListener('katex-ready',()=>{if(view==='knowledge')renderKnowledge()});
 const btn=(a,k,title,extra='')=>`<button class="iconBtn" data-act="${a}" title="${title}" aria-label="${title}" ${extra}>${ic(k,17)}</button>`;
@@ -103,7 +111,7 @@ try{const raw=JSON.parse(localStorage.getItem(storageKey)||'null');if(raw)store=
 let C,day,lesson,part,view,mode,cell,editor,currentKey,initial,weekOpen,toastTimer,review=false,busy=false,outputs={},refId=0,libraryTab=0,docsKey,runJob=-1;
 let drillId='d1',drillEditor=null,drillKey=null,drillInitial='',drillOut={};
 let libItems=[],libGroupFilter='ALL',libExtFilter='ALL',libQuery='',showSimInline=false,nbState=null;
-let knowCat='ALL',knowFilter='all',knowQuery='';
+let knowCat='ALL',knowItem='',knowQuery='';
 
 function notify(s){const box=$('#toast');box.innerText=s;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3000)}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(store));window.QuantSync?.touchLocal()}catch{notify('保存空间不足，请先在“我的笔记”或“云端同步”导出备份。')}}
@@ -151,10 +159,11 @@ function sidebar(){
 }
 function go(n){location.hash='day/'+n}
 function navigate(){
- const [where,num]=location.hash.slice(1).split('/');
+ const [where,num,sub]=location.hash.slice(1).split('/');
  if(where==='day'||where==='github'||where==='review')view='learn';
  else if(tabs.some(t=>t[0]===where))view=where;
  else view='today';
+ if(view==='knowledge'){knowCat=num||'ALL';knowItem=sub||''}
  review=where==='review';
  day=['day','github'].includes(where)&&Number.isInteger(+num)&&+num>=1&&+num<=56?+num:store.day;
  if(review)day=42;
@@ -529,7 +538,7 @@ async function saveNewDrill(){
  C.drills.push(item);drillId=item.id;$('#modal').close();notify('已校验并保存（可在「云端同步」同步到 GitHub！）');renderDrills();
 }
 
-/* ===== 统计知识图谱（统计/线代/回归时序/金融A股/多因子/ML/DL/算法SQL） ===== */
+/* ===== 统计知识独立专题页（8 大方向总览 + 独立章节精读页） ===== */
 function knowHref(raw){
  if(!raw)return '#knowledge';
  if(raw.startsWith('practice:')){
@@ -541,92 +550,128 @@ function knowHref(raw){
 function renderKnowledge(){
  const domains=C.knowledge||[];
  if(!domains.length){main.innerHTML='<div class="widePage"><p>暂无知识图谱数据。</p></div>';return}
- const allItems=domains.flatMap(d=>d.items);
- const totalItems=allItems.length;
- const totalRes=domains.reduce((s,d)=>s+(d.resources||[]).length,0);
+ const allFlat=domains.flatMap(d=>d.items.map(it=>({d,it})));
  const doneSet=new Set(store.knowDone||[]);
- const doneCount=allItems.filter(it=>doneSet.has(it.id)).length;
- const q=knowQuery.trim().toLowerCase();
- const shownDomains=domains.map(d=>{
-  if(knowCat!=='ALL'&&d.id!==knowCat)return null;
-  const items=d.items.filter(it=>{
-   const ok=doneSet.has(it.id);
-   if(knowFilter==='todo'&&ok)return false;
-   if(knowFilter==='done'&&!ok)return false;
-   if(['core','recommended','optional'].includes(knowFilter)&&it.priority!==knowFilter)return false;
-   if(q){
-    const hay=[d.title,d.summary,it.title,it.formula,it.points,it.quantUse,it.trap,(d.resources||[]).map(r=>r.name+' '+r.note).join(' ')].join(' ').toLowerCase();
-    if(!hay.includes(q))return false;
-   }
-   return true;
-  });
-  return items.length?{...d,items}:null;
- }).filter(Boolean);
+ const totalItems=allFlat.length;
+ const totalRes=domains.reduce((s,d)=>s+(d.resources||[]).length,0);
+ const doneCount=allFlat.filter(({it})=>doneSet.has(it.id)).length;
  const pLabel={core:['必考高频','pCore'],recommended:['项目核心','pRec'],optional:['加分进阶','pOpt']};
- main.innerHTML=`<div class="widePage">
- <div class="todayHero knowHero"><div><div class="eyelabel">量化笔试 · 面试 · 项目实现 · 核心知识地图</div><h1>统计、金融、机器学习与深度学习知识库</h1><p>把量化实习最看重的 <b>${domains.length} 大方向 · ${totalItems} 个核心知识点 · ${totalRes} 条权威公开学习链接</b> 浓缩在一页，每条均标注公式、量化用途、常见陷阱及站内联动练习（进度可随云端同步跨电脑保存）。</p></div>
- <div class="heroStats"><div><b>${doneCount}/${totalItems}</b><span>已掌握</span></div><div><b>${domains.length}</b><span>知识大方向</span></div><div><b>${totalRes}</b><span>公开学习源</span></div></div></div>
 
- <div class="knowTools pane">
-  <input type="search" id="knowSearch" placeholder="搜知识点、公式或陷阱（例如：Ledoit、Newey-West、T+1、GBDT、BatchNorm、merge_asof）" value="${esc(knowQuery)}">
-  <div class="chipBar" style="margin:0">
-   ${[['all','全部'],['core','必考高频'],['recommended','项目核心'],['optional','加分进阶'],['todo','待掌握'],['done','已掌握']].map(([k,lbl])=>`<button class="chip ${knowFilter===k?'on':''}" data-act="kfilt" data-id="${k}">${lbl}</button>`).join('')}
+ const activeDomain=domains.find(d=>d.id===knowCat);
+ if(!activeDomain){
+  const q=knowQuery.trim().toLowerCase();
+  const matches=q?allFlat.filter(({d,it})=>[d.title,it.num,it.title,it.formula,it.intuition,it.points,it.quantUse,it.trap,JSON.stringify(it.derivations||[]),JSON.stringify(it.quantApplications||[]),JSON.stringify(it.interview||[])].join(' ').toLowerCase().includes(q)):[];
+  main.innerHTML=`<div class="widePage">
+  <div class="todayHero knowHero"><div><div class="eyelabel">量化实习核心知识教材 · 8 大独立专题页</div><h1>统计、金融、机器学习与深度学习知识库</h1><p>已将 <b>${domains.length} 大方向</b> 拆分为独立精读专题，共 <b>${totalItems} 个小章节</b>：每章均包含直觉讲解、详细 LaTeX 公式推导、金融/量化用途、手算算例、面试真题与常见陷阱（进度支持云端跨电脑同步）。</p></div>
+  <div class="heroStats"><div><b>${doneCount}/${totalItems}</b><span>已掌握章节</span></div><div><b>${domains.length}</b><span>独立专题页</span></div><div><b>${totalRes}</b><span>公开学习源</span></div></div></div>
+
+  <div class="knowTools pane">
+   <input type="search" id="knowSearch" placeholder="跨 8 大方向搜索任意知识点、公式、场景或面试题（如：FWL、Ledoit、Newey-West、Purge、GRU、Welford）" value="${esc(knowQuery)}">
+   ${q?`<button class="plain smBtn" id="clearKnowQ">清除搜索</button>`:''}
   </div>
- </div>
 
- <div class="knowLayout">
-  <aside class="knowNav pane">
-   <button class="knowNavBtn ${knowCat==='ALL'?'sel':''}" data-act="kcat" data-id="ALL"><div class="flex"><b>全部方向</b><span>${doneCount}/${totalItems}</span></div><progress value="${doneCount}" max="${totalItems}"></progress></button>
-   ${domains.map(d=>{
+  ${q?`<div class="knowSearchRes pane"><h3>搜索匹配结果（${matches.length} 章）</h3>${matches.length?matches.map(({d,it})=>{const ok=doneSet.has(it.id);const pi=pLabel[it.priority]||['','pRec'];return `<a class="knowSearchRow" href="#knowledge/${esc(d.id)}/${esc(it.id)}"><span class="knowNum">${esc(it.num||'')}</span><div><b>${esc(it.title)}</b><small>${esc(d.title)} · ${fmtMath(it.points)}</small></div><span class="pBadge ${pi[1]}">${ok?'已掌握':pi[0]}</span></a>`}).join(''):'<p class="small" style="padding:12px 0">没有找到匹配章节，试试换个关键词。</p>'}</div>`:''}
+
+  <div class="knowOverviewGrid">
+   ${domains.map((d,di)=>{
     const dc=d.items.filter(it=>doneSet.has(it.id)).length;
-    return `<button class="knowNavBtn ${knowCat===d.id?'sel':''}" data-act="kcat" data-id="${esc(d.id)}"><div class="flex"><b>${esc(d.title)}</b><span>${dc}/${d.items.length}</span></div><small>${esc(d.badge)}</small><progress value="${dc}" max="${d.items.length}"></progress></button>`;
-   }).join('')}
-  </aside>
-
-  <div class="knowMain">
-   ${shownDomains.length?shownDomains.map(d=>`
-    <section class="knowDomain pane">
-     <div class="knowDomHead"><div><span class="pBadge pCore">${esc(d.badge)}</span><h2>${esc(d.title)}</h2><p class="small">${esc(d.summary)}</p></div></div>
-     <div class="knowCards">
-      ${d.items.map(it=>{
-       const ok=doneSet.has(it.id);
-       const pi=pLabel[it.priority]||['','pRec'];
-       const note=(store.knowNotes||{})[it.id]||'';
-       return `<article class="knowCard ${ok?'ok':''}">
-        <div class="knowCardTop">
-         <label class="knowCheck"><input type="checkbox" data-know="${esc(it.id)}" ${ok?'checked':''}><span>${esc(it.title)}</span></label>
-         <span class="pBadge ${pi[1]}">${pi[0]}</span>
-        </div>
-        ${it.formula?renderFormulaBlock(it):''}
-        <div class="knowBody">
-         <p><b>核心要点：</b>${fmtMath(it.points)}</p>
-         <p><b>量化用途：</b>${fmtMath(it.quantUse)}</p>
-         <p class="knowTrap"><b>常见陷阱：</b>${fmtMath(it.trap)}</p>
-        </div>
-        <div class="knowFoot">
-         <div class="links" style="margin:0">${(it.links||[]).map(lk=>{const href=knowHref(lk.href);const ext=href.startsWith('http');return `<a class="chip" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${esc(lk.label)}${ext?' ↗':' →'}</a>`}).join('')}</div>
-         <details class="knowNoteBox" ${note.trim()?'open':''}><summary>${note.trim()?'我的补充笔记（已写）':'+ 添加个人笔记'}</summary><textarea data-knownote="${esc(it.id)}" placeholder="记下你自己的推导、易混概念、面试被问到的追问…">${esc(note)}</textarea></details>
-        </div>
-       </article>`;
-      }).join('')}
+    return `<article class="knowOvCard pane">
+     <div class="flex"><span class="knowDomIdx">专题 0${di+1}</span><span class="pBadge pCore">${esc(d.badge)}</span></div>
+     <h2>${esc(d.title)}</h2>
+     <p class="small">${esc(d.summary)}</p>
+     <div class="knowOvChapters">${d.items.map(it=>`<a href="#knowledge/${esc(d.id)}/${esc(it.id)}" class="knowOvChap ${doneSet.has(it.id)?'ok':''}"><span>${esc(it.num||'')}</span><b>${esc(it.title)}</b>${doneSet.has(it.id)?ic('done',13):''}</a>`).join('')}</div>
+     <div class="knowOvFoot">
+      <div class="flex" style="flex:1;gap:10px"><progress value="${dc}" max="${d.items.length}" style="margin:0"></progress><span class="small" style="white-space:nowrap">${dc}/${d.items.length}</span></div>
+      <a class="primary smBtn" href="#knowledge/${esc(d.id)}">进入专题 ${ic('arrow',14)}</a>
      </div>
-     ${(d.resources||[]).length?`<div class="knowRes"><strong>${ic('link',15)} 推荐公开学习资源（点击直达）</strong><div class="knowResGrid">${d.resources.map(r=>{const inner=r.url.startsWith('#');return `<a class="knowResCard" href="${esc(r.url)}" ${inner?'':'target="_blank" rel="noopener noreferrer"'}><b>${esc(r.name)}${inner?' →':' ↗'}</b><small>${esc(r.note)}</small></a>`}).join('')}</div></div>`:''}
-    </section>
-   `).join(''):'<div class="pane" style="padding:28px;text-align:center"><p class="small">没有匹配的知识点，试试换个关键词或点「全部方向」。</p></div>'}
+    </article>`;
+   }).join('')}
+  </div></div>`;
+  $('#knowSearch').oninput=e=>{knowQuery=e.target.value;const pos=e.target.selectionStart;renderKnowledge();const inp=$('#knowSearch');if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch{}}};
+  if($('#clearKnowQ'))$('#clearKnowQ').onclick=()=>{knowQuery='';renderKnowledge()};
+  return;
+ }
+
+ const curItem=activeDomain.items.find(x=>x.id===knowItem)||activeDomain.items[0];
+ const flatIdx=allFlat.findIndex(({it})=>it.id===curItem.id);
+ const prevPair=flatIdx>0?allFlat[flatIdx-1]:null;
+ const nextPair=flatIdx<allFlat.length-1?allFlat[flatIdx+1]:null;
+ const ok=doneSet.has(curItem.id);
+ const pi=pLabel[curItem.priority]||['','pRec'];
+ const dDone=activeDomain.items.filter(it=>doneSet.has(it.id)).length;
+ const note=(store.knowNotes||{})[curItem.id]||'';
+
+ main.innerHTML=`<div class="widePage knowReaderWrap">
+  <div class="knowTopBar">
+   <a class="plain smBtn" href="#knowledge">${ic('left',14)}返回 8 大方向总览</a>
+   <div class="knowDomPills">${domains.map((d,di)=>`<a class="chip ${d.id===activeDomain.id?'on':''}" href="#knowledge/${esc(d.id)}">0${di+1} ${esc(d.title.split('（')[0].slice(0,8))}</a>`).join('')}</div>
   </div>
- </div></div>`;
- $('#knowSearch').oninput=e=>{knowQuery=e.target.value;const pos=e.target.selectionStart;renderKnowledge();const inp=$('#knowSearch');if(inp){inp.focus();try{inp.setSelectionRange(pos,pos)}catch{}}};
- main.querySelectorAll('[data-know]').forEach(el=>el.onchange=()=>{
-  const id=el.dataset.know;
-  if(!Array.isArray(store.knowDone))store.knowDone=[];
-  if(el.checked){if(!store.knowDone.includes(id))store.knowDone.push(id)}
-  else store.knowDone=store.knowDone.filter(x=>x!==id);
-  save();renderKnowledge();
- });
- main.querySelectorAll('[data-knownote]').forEach(el=>el.oninput=()=>{
+
+  <div class="knowReaderLayout">
+   <aside class="knowChapRail pane">
+    <div class="knowRailHead">
+     <span class="pBadge pCore">${esc(activeDomain.badge)}</span>
+     <h2>${esc(activeDomain.title)}</h2>
+     <p class="small">${esc(activeDomain.summary)}</p>
+     <div class="flex" style="margin-top:8px"><span class="small">本章进度</span><b class="small" style="color:var(--green)">${dDone} / ${activeDomain.items.length}</b></div>
+     <progress value="${dDone}" max="${activeDomain.items.length}" style="margin:5px 0 0"></progress>
+    </div>
+    <nav class="knowChapList" aria-label="小章节目录">
+     ${activeDomain.items.map(it=>{
+      const done=doneSet.has(it.id),sel=it.id===curItem.id;
+      const dot=it.priority==='core'?'<em class="pDot pCore"></em>':it.priority==='optional'?'<em class="pDot pOpt"></em>':'';
+      return `<a href="#knowledge/${esc(activeDomain.id)}/${esc(it.id)}" class="knowChapLink ${sel?'sel':''}">
+       <span class="knowNum">${esc(it.num||'')}</span>
+       <span class="knowChapTitle">${dot}${esc(it.title)}</span>
+       ${done?ic('done',15):''}
+      </a>`;
+     }).join('')}
+    </nav>
+    ${(activeDomain.resources||[]).length?`<div class="knowRailRes"><b>本专题公开资源</b>${activeDomain.resources.map(r=>{const inner=r.url.startsWith('#');return `<a href="${esc(r.url)}" ${inner?'':'target="_blank" rel="noopener noreferrer"'}>${esc(r.name)}${inner?' →':' ↗'}</a>`}).join('')}</div>`:''}
+   </aside>
+
+   <article class="knowArticle pane">
+    <div class="knowArtHead">
+     <div>
+      <div class="flex wrap" style="gap:8px;margin-bottom:8px"><span class="knowChapBadge">第 ${esc(curItem.num||'')} 节</span><span class="pBadge ${pi[1]}">${pi[0]}</span><span class="small">${esc(activeDomain.title)}</span></div>
+      <h1>${esc(curItem.title)}</h1>
+     </div>
+     <button class="${ok?'checked':'plain'}" data-act="toggleKnowDone" data-id="${esc(curItem.id)}">${ic(ok?'done':'check',16)}${ok?'已掌握 · 撤销':'标记本章已掌握'}</button>
+    </div>
+
+    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}</section>`:''}
+
+    ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><p class="knowProse">${fmtRichMath(curItem.intuition)}</p></section>`:''}
+
+    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<p class="knowProse">${fmtRichMath(dv.note)}</p></div>`).join('')}</div></section>`:''}
+
+    <section class="knowSec"><h3>三、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
+
+    <section class="knowSec"><h3>四、量化与金融实战用途</h3>
+     ${(curItem.quantApplications||[]).length?`<div class="knowAppGrid">${curItem.quantApplications.map(qa=>`<div class="knowAppCard"><b>${esc(qa.scene)}</b><p>${fmtRichMath(qa.detail)}</p></div>`).join('')}</div>`:`<p class="knowProse">${fmtRichMath(curItem.quantUse)}</p>`}
+    </section>
+
+    ${curItem.example?`<section class="knowSec"><div class="knowExampleBox"><strong>${ic('bulb',15)} ${esc(curItem.example.title)}</strong><p class="knowProse">${fmtRichMath(curItem.example.body)}</p></div></section>`:''}
+
+    ${(curItem.interview||[]).length?`<section class="knowSec"><h3>五、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
+
+    <section class="knowSec"><div class="knowTrapBanner"><strong>常见陷阱与防坑自检</strong><p>${fmtRichMath(curItem.trap)}</p></div></section>
+
+    ${(curItem.links||[]).length?`<section class="knowSec"><div class="flex wrap" style="gap:8px"><span class="small" style="font-weight:600">联动站内练习：</span>${curItem.links.map(lk=>{const href=knowHref(lk.href);const ext=href.startsWith('http');return `<a class="chip" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${esc(lk.label)}${ext?' ↗':' →'}</a>`}).join('')}</div></section>`:''}
+
+    <section class="knowSec"><div class="knowNotePanel"><strong>本章个人补充笔记</strong><small class="small">（自动保存，支持跨电脑同步）</small><textarea id="knowNoteArea" placeholder="记下你自己的推导步骤、代码踩坑、面试被追问到的衍生问题…">${esc(note)}</textarea></div></section>
+
+    <div class="knowPager">
+     ${prevPair?`<a class="plain" href="#knowledge/${esc(prevPair.d.id)}/${esc(prevPair.it.id)}">${ic('left',15)}<span>上一章：${esc(prevPair.it.num)} ${esc(prevPair.it.title.slice(0,14))}</span></a>`:'<span></span>'}
+     ${nextPair?`<a class="primary" href="#knowledge/${esc(nextPair.d.id)}/${esc(nextPair.it.id)}"><span>下一章：${esc(nextPair.it.num)} ${esc(nextPair.it.title.slice(0,14))}</span>${ic('right',15)}</a>`:'<a class="plain" href="#knowledge">已完成全部 8 大专题 · 返回总览</a>'}
+    </div>
+   </article>
+  </div>
+ </div>`;
+ if($('#knowNoteArea'))$('#knowNoteArea').oninput=e=>{
   if(!store.knowNotes)store.knowNotes={};
-  store.knowNotes[el.dataset.knownote]=el.value;save();
- });
+  store.knowNotes[curItem.id]=e.target.value;save();
+ };
 }
 
 function previewButton(path,work=false,title=''){
@@ -944,8 +989,12 @@ document.addEventListener('click',async e=>{
  case 'close':$('#modal').close();break;
  case 'go':$('#modal').close();document.body.classList.remove('drawer');go(n);break;
  case 'track':store.track=id;save();renderToday();notify('已切换学习节奏');break;
- case 'kcat':knowCat=id;renderKnowledge();break;
- case 'kfilt':knowFilter=id;renderKnowledge();break;
+ case 'toggleKnowDone':{
+  if(!Array.isArray(store.knowDone))store.knowDone=[];
+  if(store.knowDone.includes(id))store.knowDone=store.knowDone.filter(x=>x!==id);
+  else store.knowDone.push(id);
+  save();renderKnowledge();notify(store.knowDone.includes(id)?'已标记本章掌握！':'已取消掌握标记');break;
+ }
  case 'toggleSim':showSimInline=!showSimInline;lab();break;
  case 'addApp':{
   const firm=prompt('公司与岗位（例如：九坤 · 量化研究实习）：');if(!firm)break;

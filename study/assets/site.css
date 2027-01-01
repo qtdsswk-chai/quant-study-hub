@@ -480,3 +480,74 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowResCard small{font-size:11.5px;color:#5a7076;line-height:1.5}
 @media(max-width:1180px){.knowCards,.knowResGrid{grid-template-columns:1fr}}
 @media(max-width:960px){.knowLayout{grid-template-columns:1fr}.knowNav{position:static;flex-direction:row;flex-wrap:wrap}.knowNavBtn{min-width:140px;flex:1}}
+
+/* ===== 统计知识 · 8 大独立专题页 & 章节精读排版 ===== */
+.knowOverviewGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.knowOvCard{padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.knowDomIdx{font:700 12px var(--mono);color:#5c7672;background:#edf3f2;padding:2px 8px;border-radius:6px}
+.knowOvCard h2{margin:0;font-size:19px;color:#143832}
+.knowOvChapters{display:flex;flex-direction:column;gap:4px;margin:2px 0 6px}
+.knowOvChap{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;background:#f5faf8;color:#274440;font-size:12.8px;border:1px solid #e2eeea}
+.knowOvChap:hover{border-color:var(--green);background:#e7f6f0;color:var(--green)}
+.knowOvChap.ok b{color:#5e837a;text-decoration:line-through}
+.knowOvChap span,.knowNum{font:600 11.5px var(--mono);color:#0f766e;background:#e1f3ec;padding:1px 6px;border-radius:5px;flex:none}
+.knowOvChap b{flex:1;font-weight:500;line-height:1.4}
+.knowOvChap svg{color:var(--green)}
+.knowOvFoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:8px;border-top:1px solid #eaf0ee}
+
+.knowSearchRes{padding:16px 20px;margin-bottom:16px}
+.knowSearchRes h3{margin:0 0 10px}
+.knowSearchRow{display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border-bottom:1px solid #edf2f3;color:var(--ink)}
+.knowSearchRow:last-child{border:0}
+.knowSearchRow:hover{background:#f3faf7}
+.knowSearchRow b{display:block;font-size:13.8px}
+.knowSearchRow small{display:block;font-size:12px;color:#5a7076;margin-top:2px;line-height:1.5}
+.knowSearchRow>div{flex:1;min-width:0}
+
+.knowTopBar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.knowDomPills{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.knowReaderLayout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:18px;align-items:start}
+.knowChapRail{position:sticky;top:calc(var(--bar) + 14px);overflow:hidden;max-height:calc(100dvh - var(--bar) - 28px);display:flex;flex-direction:column}
+.knowRailHead{padding:16px 16px 12px;border-bottom:1px solid #e7eeef}
+.knowRailHead h2{font-size:16.5px;margin:7px 0 4px;line-height:1.35}
+.knowChapList{padding:8px;overflow:auto;display:flex;flex-direction:column;gap:3px;flex:1}
+.knowChapLink{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:8px;color:#354f4b;font-size:13px;line-height:1.45;border:1px solid transparent}
+.knowChapLink:hover{background:#f1f8f5;color:var(--green)}
+.knowChapLink.sel{background:#e1f4ec;border-color:#9fd4c1;color:#056352;font-weight:600}
+.knowChapTitle{flex:1;display:flex;align-items:flex-start;gap:5px}
+.knowChapTitle .pDot{margin-top:6px}
+.knowChapLink svg{color:var(--green);margin-top:2px;flex:none}
+.knowRailRes{padding:12px 14px;border-top:1px solid #e7eeef;background:#f7fbfa;display:flex;flex-direction:column;gap:5px;font-size:12px}
+.knowRailRes b{color:#20443e;margin-bottom:2px}
+.knowRailRes a{color:#0f766e;line-height:1.4}
+
+.knowArticle{padding:26px 30px;min-width:0}
+.knowArtHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #e5ecef;margin-bottom:20px}
+.knowArtHead h1{font-size:24px;line-height:1.32;color:#12342e;margin:0}
+.knowChapBadge{font:700 12px var(--mono);color:#086859;background:#d6f1e7;padding:2px 9px;border-radius:6px}
+.knowSec{margin-bottom:22px}
+.knowSec h3{font-size:16.5px;color:#15423a;margin:0 0 10px;padding-left:10px;border-left:3.5px solid var(--green)}
+.knowSecLabel{font-size:12px;font-weight:650;color:#4f706a;margin-bottom:6px;letter-spacing:.3px}
+.knowProse{font-size:14.2px;line-height:1.88;color:#2c4248;margin:0}
+.knowProse .katex{font-size:1.03em}
+.knowDerivList{display:flex;flex-direction:column;gap:12px}
+.knowDerivCard{background:#fbfefd;border:1px solid #dceae5;border-radius:10px;padding:13px 16px}
+.knowDerivCard strong{display:block;font-size:13.8px;color:#153d37;margin-bottom:7px}
+.knowDerivCard .knowSubFormula{margin:0 0 8px;padding:10px 12px}
+.knowAppGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.knowAppCard{background:#f5faf8;border:1px solid #d5e8e1;border-radius:10px;padding:12px 14px}
+.knowAppCard b{display:block;font-size:13.5px;color:#0e5c50;margin-bottom:5px}
+.knowAppCard p{font-size:13.2px;line-height:1.72;color:#354c52;margin:0}
+.knowExampleBox{background:#f2f8ff;border:1px solid #c9dff5;border-radius:10px;padding:14px 16px}
+.knowExampleBox>strong{display:inline-flex;align-items:center;gap:6px;color:#164c82;font-size:13.8px;margin-bottom:7px}
+.knowIvBox{border:1px solid #dce6e4;border-radius:9px;padding:10px 14px;margin-bottom:9px;background:#fff}
+.knowIvBox summary{font-size:13.8px;color:#1d353b;line-height:1.55}
+.knowIvAns{margin-top:9px;padding-top:9px;border-top:1px dashed #d5e1df;font-size:13.6px;line-height:1.82;color:#2c4a45}
+.knowTrapBanner{background:#fff8eb;border:1px solid #f0d093;border-left:4px solid #d98d1a;border-radius:9px;padding:13px 16px}
+.knowTrapBanner strong{display:block;color:#8a450b;font-size:13.8px;margin-bottom:5px}
+.knowTrapBanner p{margin:0;color:#6e3a10;font-size:13.6px;line-height:1.75}
+.knowNotePanel{background:#f8fbfa;border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.knowNotePanel strong{font-size:13.5px;color:#1d3d37}
+.knowNotePanel textarea{width:100%;min-height:86px;margin-top:8px;padding:9px 11px;border:1px solid #cadcd5;border-radius:8px;font-size:13px;line-height:1.6;background:#fff;resize:vertical}
+.knowPager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:18px;border-top:1px solid #e5ecef;margin-top:8px}
+@media(max-width:1100px){.knowOverviewGrid,.knowAppGrid{grid-template-columns:1fr}.knowReaderLayout{grid-template-columns:1fr}.knowChapRail{position:static;max-height:none}.knowArticle{padding:18px 16px}}
