@@ -35,8 +35,59 @@ function enforceLimits(tex){
  s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
  return s;
 }
+function findBracedGroup(s,idx){
+ if(idx>=s.length||s[idx]!=='{')return null;
+ let depth=0;
+ for(let i=idx;i<s.length;i++){
+  if(s[i]==='\\'&&(s[i+1]==='{'||s[i+1]==='}')){i++;continue}
+  if(s[i]==='{')depth++;
+  else if(s[i]==='}'){depth--;if(depth===0)return [s.slice(idx+1,i),i+1]}
+ }
+ return null;
+}
+function enforceFracs(tex,fracDepth=0,scriptDepth=0){
+ let out='',i=0,n=tex.length;
+ while(i<n){
+  if(tex[i]==='\\'){
+   const m=tex.slice(i).match(/^\\(d?t?frac)(?![a-zA-Z])/);
+   if(m){
+    const orig=m[1];
+    let j=i+m[0].length;
+    while(j<n&&tex[j]===' ')j++;
+    const g1=findBracedGroup(tex,j);
+    if(g1){
+     let j2=g1[1];
+     while(j2<n&&tex[j2]===' ')j2++;
+     const g2=findBracedGroup(tex,j2);
+     if(g2){
+      const num=enforceFracs(g1[0],fracDepth+1,scriptDepth);
+      const den=enforceFracs(g2[0],fracDepth+1,scriptDepth);
+      const cmd=scriptDepth>0?'frac':fracDepth===0?'dfrac':orig==='tfrac'?'tfrac':'frac';
+      out+=`\\${cmd}{${num}}{${den}}`;
+      i=g2[1];
+      continue;
+     }
+    }
+   }
+   if(i+1<n){out+=tex.slice(i,i+2);i+=2;continue}
+  }
+  if(tex[i]==='^'||tex[i]==='_'){
+   out+=tex[i];
+   let j=i+1;
+   while(j<n&&tex[j]===' '){out+=tex[j];j++}
+   if(j<n&&tex[j]==='{'){
+    const g=findBracedGroup(tex,j);
+    if(g){out+=`{${enforceFracs(g[0],fracDepth,scriptDepth+1)}}`;i=g[1];continue}
+   }
+   i=j;
+   continue;
+  }
+  out+=tex[i++];
+ }
+ return out;
+}
 function renderKatex(tex,display=false){
- const norm=enforceLimits(tex.trim());
+ const norm=enforceFracs(enforceLimits(tex.trim()));
  if(window.katex&&typeof window.katex.renderToString==='function'){
   try{return window.katex.renderToString(norm,{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
  }
