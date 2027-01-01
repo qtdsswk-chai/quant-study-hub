@@ -100,7 +100,8 @@ function fmtMath(s){
  // 先提取代码块与 LaTeX 公式为占位符，避免 **...** 跨越 $...$ 或 `...` 时加粗失效！
  let work=raw.replace(/(`[^`]+`|«[^»]+»)/g,m=>stash(`<code>${esc(m.slice(1,-1))}</code>`));
  work=work.replace(/\$\$([\s\S]+?)\$\$/g,(_,tex)=>stash(renderKatex(tex,true)));
- work=work.replace(/\$([^\$\n]+?)\$/g,(_,tex)=>stash(renderKatex(tex,false)));
+ work=work.replace(/(?<!\\)\$((?:\\\$|[^\$\n])+?)(?<!\\)\$/g,(_,tex)=>stash(renderKatex(tex,false)));
+ work=work.replace(/\\\$/g,'$');
  work=esc(work);
  work=work.replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>');
  work=work.replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'<em>$1</em>');
@@ -729,13 +730,13 @@ function renderKnowledge(){
      <button class="${ok?'checked':'plain'}" data-act="toggleKnowDone" data-id="${esc(curItem.id)}">${ic(ok?'done':'check',16)}${ok?'已掌握 · 撤销':'标记本章已掌握'}</button>
     </div>
 
-    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}${(curItem.mainProofs||[]).length?`<div class="knowInlineProof">${curItem.mainProofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</section>`:''}
+    ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}${(curItem.mainProofs||[]).length?`<div class="knowInlineProof">${curItem.mainProofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${fmtMath(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</section>`:''}
 
     ${curItem.basics?`<section class="knowSec"><div class="knowBasicsBox"><strong>${ic('book',15)} 零基础概念补课（快速唤起记忆）</strong><div class="knowProse">${fmtRichMath(curItem.basics)}</div></div></section>`:''}
 
     ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><div class="knowProse">${fmtRichMath(curItem.intuition)}</div></section>`:''}
 
-    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点（公式 → 推导）</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<div class="knowProse">${fmtRichMath(dv.note)}</div>${(dv.proofs||[]).length?`<div class="knowInlineProof">${dv.proofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</div>`).join('')}</div></section>`:''}
+    ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点（公式 → 推导）</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${fmtMath(dv.label)}</strong>${renderTexBox(dv.tex)}<div class="knowProse">${fmtRichMath(dv.note)}</div>${(dv.proofs||[]).length?`<div class="knowInlineProof">${dv.proofs.map(pf=>`<details class="knowProofBox" open><summary><strong>${fmtMath(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<div class="knowProse">${fmtRichMath(pf.note)}</div></div></details>`).join('')}</div>`:''}</div>`).join('')}</div></section>`:''}
 
     <section class="knowSec"><h3>三、核心知识点梳理</h3><div class="knowProse">${fmtRichMath(curItem.points)}</div></section>
 
@@ -986,16 +987,23 @@ async function runUserScript(rel){
  notify(r.error?'脚本出错，请查看日志':'脚本运行完成！');
 }
 function md(s){
- const lines=s.split('\n');let html='';let inCode=false;let codeBuf=[];
+ const lines=s.split('\n');let html='';let inCode=false;let codeBuf=[];let inDisplay=false;let dispBuf=[];
  for(let i=0;i<lines.length;i++){
   const raw=lines[i];
-  if(raw.trim().startsWith('```')){
+  if(!inDisplay&&raw.trim().startsWith('```')){
    if(inCode){html+=`<pre class="source">${esc(codeBuf.join('\n'))}</pre>`;codeBuf=[];inCode=false}
    else inCode=true;
    continue;
   }
   if(inCode){codeBuf.push(raw);continue}
+  if(inDisplay){
+   dispBuf.push(raw);
+   if(raw.trim().includes('$$')){html+=`<div class="knowFormula knowLatex">${fmtMath(dispBuf.join('\n'))}</div>`;dispBuf=[];inDisplay=false}
+   continue;
+  }
   const t=raw.trim();if(!t)continue;
+  if((t.match(/\$\$/g)||[]).length===1){dispBuf=[raw];inDisplay=true;continue}
+  if(t.startsWith('$$')&&t.endsWith('$$')&&t.length>4){html+=`<div class="knowFormula knowLatex">${fmtMath(t)}</div>`;continue}
   if(t.startsWith('|')&&lines[i+1]?.trim().startsWith('|---')){
    const row=ln=>ln.trim().slice(1,-1).split('|').map(v=>v.trim());const cols=row(t),rows=[];i++;
    while(lines[i+1]?.trim().startsWith('|'))rows.push(row(lines[++i]));
