@@ -34,8 +34,8 @@ const fmtRich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
 function enforceLimits(tex){
   let s=String(tex||'');
   s=s.replace(/\\arg\s*\\(max|min)(?![a-zA-Z])(?!\s*\\limits)(?=\s*[_^])/g,'\\operatorname*{arg\\,$1}\\limits');
-  s=s.replace(/\\operatorname\{\s*plim\s*\}(?=\s*[_^])/g,'\\operatorname*{plim}\\limits');
-  s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
+  s=s.replace(/\\operatorname\{\s*plim\s*\}(?!\s*\\limits)(?=\s*[_^])/g,'\\operatorname*{plim}\\limits');
+  s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf|bigcup|bigcap|bigoplus|bigotimes)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
   return s;
 }
 function findBracedGroup(s,idx){
@@ -48,17 +48,28 @@ function findBracedGroup(s,idx){
   }
   return null;
 }
+function findTexArg(s,idx){
+  const n=s.length;
+  while(idx<n&&s[idx]===' ')idx++;
+  if(idx>=n)return null;
+  if(s[idx]==='{')return findBracedGroup(s,idx);
+  if(s[idx]==='\\'){
+    const m=s.slice(idx).match(/^\\[a-zA-Z]+/);
+    if(m)return [m[0],idx+m[0].length];
+    return idx+1<n?[s.slice(idx,idx+2),idx+2]:null;
+  }
+  return [s[idx],idx+1];
+}
 function enforceFracs(tex,display=false,fracDepth=0,scriptDepth=0){
   let out='',i=0,n=tex.length;
   while(i<n){
     if(tex[i]==='\\'){
       const m=tex.slice(i).match(/^\\(d?t?frac)(?![a-zA-Z])/);
       if(m){
-        const orig=m[1];let j=i+m[0].length;while(j<n&&tex[j]===' ')j++;
-        const g1=findBracedGroup(tex,j);
+        const orig=m[1];
+        const g1=findTexArg(tex,i+m[0].length);
         if(g1){
-          let j2=g1[1];while(j2<n&&tex[j2]===' ')j2++;
-          const g2=findBracedGroup(tex,j2);
+          const g2=findTexArg(tex,g1[1]);
           if(g2){
             const num=enforceFracs(g1[0],display,fracDepth+1,scriptDepth);
             const den=enforceFracs(g2[0],display,fracDepth+1,scriptDepth);
@@ -101,15 +112,17 @@ function fmtMath(s){
   work=work.replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'<em>$1</em>');
   return work.replace(/\u0000T(\d+)\u0000/g,(_,i)=>slots[+i]??'');
 }
+const plainTitle=s=>String(s??'').replace(/\\\$/g,'$').replace(/\$/g,'').replace(/\\sqrt\{([^}]+)\}/g,'√$1').replace(/\\,/g,' ');
 function fmtRichMath(s){
   const raw=String(s??'');
   const lines=raw.split('\n');
-  let html='',inList=false,inDisplay=false,dispBuf=[],inCode=false,codeBuf=[];
-  const closeList=()=>{if(inList){html+='</ul>';inList=false}};
+  let html='',listDepth=0,inDisplay=false,dispBuf=[],inCode=false,codeBuf=[];
+  const closeLists=(target=0)=>{while(listDepth>target){html+='</ul>';listDepth--}};
+  const blockEnd=/(<\/ul>|<\/div>|<\/pre>|<\/h4>|<br>)$/;
   for(let i=0;i<lines.length;i++){
     const line=lines[i];const t=line.trim();
     if(!inDisplay&&t.startsWith('```')){
-      closeList();
+      closeLists(0);
       if(inCode){html+=`<pre class="ansCode">${esc(codeBuf.join('\n'))}</pre>`;codeBuf=[];inCode=false}
       else inCode=true;
       continue;
@@ -117,31 +130,36 @@ function fmtRichMath(s){
     if(inCode){codeBuf.push(line);continue}
     if(inDisplay){
       dispBuf.push(line);
-      if(t.includes('$$')){closeList();html+=fmtMath(dispBuf.join('\n'));dispBuf=[];inDisplay=false}
+      if(t.includes('$$')){closeLists(0);html+=fmtMath(dispBuf.join('\n'));dispBuf=[];inDisplay=false}
       continue;
     }
-    if((line.match(/\$\$/g)||[]).length===1){closeList();dispBuf=[line];inDisplay=true;continue}
+    if((line.match(/\$\$/g)||[]).length===1){closeLists(0);dispBuf=[line];inDisplay=true;continue}
+    if(t.startsWith('$$')&&t.endsWith('$$')&&t.length>4){closeLists(0);html+=fmtMath(t);continue}
+    const hMatch=t.match(/^(#{1,4})\s+(.*)$/);
+    if(hMatch){closeLists(0);html+=`<h4 class="ansH">${fmtMath(hMatch[2])}</h4>`;continue}
     if(t.startsWith('|')&&lines[i+1]?.trim().match(/^\|[\s:|-]+\|$/)){
-      closeList();
+      closeLists(0);
       const splitRow=ln=>ln.trim().replace(/^\||\|$/g,'').split('|').map(v=>v.trim());
       const cols=splitRow(t);i++;const bodyRows=[];
       while(i+1<lines.length&&lines[i+1].trim().startsWith('|'))bodyRows.push(splitRow(lines[++i]));
       html+=`<div class="ansTblWrap"><table class="ansTbl"><thead><tr>${cols.map(c=>`<th>${fmtMath(c)}</th>`).join('')}</tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(c=>`<td>${fmtMath(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       continue;
     }
-    const bullet=line.match(/^\s*[-•]\s+(.*)$/);
+    const bullet=line.match(/^(\s*)(?:[-•]|\*(?!\*))\s+(.*)$/);
     if(bullet){
-      if(!inList){html+='<ul class="knowBulletList">';inList=true}
-      html+=`<li>${fmtMath(bullet[1])}</li>`;continue;
+      const depth=bullet[1].length>=2?2:1;
+      if(depth>listDepth){while(listDepth<depth){html+=listDepth===0?'<ul class="knowBulletList">':'<ul class="knowBulletList knowSubList">';listDepth++}}
+      else if(depth<listDepth)closeLists(depth);
+      html+=`<li>${fmtMath(bullet[2])}</li>`;continue;
     }
-    closeList();
-    if(!t){if(html&&!html.endsWith('<br>')&&!html.endsWith('</ul>')&&!html.endsWith('</div>')&&!html.endsWith('</pre>'))html+='<br>';continue}
-    if(html&&!html.endsWith('</ul>')&&!html.endsWith('<br>')&&!html.endsWith('</div>')&&!html.endsWith('</pre>'))html+='<br>';
+    closeLists(0);
+    if(!t){if(html&&!blockEnd.test(html))html+='<br>';continue}
+    if(html&&!blockEnd.test(html))html+='<br>';
     html+=fmtMath(line);
   }
   if(inCode)html+=`<pre class="ansCode">${esc(codeBuf.join('\n'))}</pre>`;
   if(inDisplay)html+=fmtMath(dispBuf.join('\n'));
-  closeList();
+  closeLists(0);
   return html;
 }
 window.addEventListener('katex-ready',()=>{
@@ -261,7 +279,7 @@ function groupList(){
     });
     if(!group.length)return '';
     const open=opens.has(i)||!!q||filter!=='all'||(mode==='manual'&&companyFilter!=='ALL');
-    return `<section class="group"><button class="ghead" data-act="group:${i}" aria-expanded="${open}"><span>${pad(i+1)}</span><b>${esc(g)}</b><small>${all.filter(a=>st.done[idFor(mode,a.id)]).length}/${all.length}</small>${ic(open?'down':'next',16)}</button>`+(open?group.map(a=>`<a title="${esc(a.title)}" class="qrow ${a.id===p.id?'current':''}" href="${active(mode,a.id)}">${dots(a,mode)}<span>${esc(a.title)}</span>${a.greenbook?'<em class="gbMini" title="绿皮书原题">绿</em>':''}${st.star[idFor(mode,a.id)]?ic('star',14,true):`<small>${mode==='code'?(a.link?'#'+a.no:a.no):mode==='manual'?a.num:pad(a.id)}</small>`}</a>`).join(''):'')+'</section>';
+    return `<section class="group"><button class="ghead" data-act="group:${i}" aria-expanded="${open}"><span>${pad(i+1)}</span><b>${esc(g)}</b><small>${all.filter(a=>st.done[idFor(mode,a.id)]).length}/${all.length}</small>${ic(open?'down':'next',16)}</button>`+(open?group.map(a=>`<a title="${esc(plainTitle(a.title))}" class="qrow ${a.id===p.id?'current':''}" href="${active(mode,a.id)}">${dots(a,mode)}<span>${fmtMath(a.title)}</span>${a.greenbook?'<em class="gbMini" title="绿皮书原题">绿</em>':''}${st.star[idFor(mode,a.id)]?ic('star',14,true):`<small>${mode==='code'?(a.link?'#'+a.no:a.no):mode==='manual'?a.num:pad(a.id)}</small>`}</a>`).join(''):'')+'</section>';
   }).join('')||`<p class="none">没有匹配项。试试换关键词或重置筛选。</p>`;
 }
 function problemTop(){

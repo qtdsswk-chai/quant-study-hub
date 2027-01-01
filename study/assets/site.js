@@ -31,8 +31,8 @@ const fmt=s=>fmtMath(s);
 function enforceLimits(tex){
  let s=String(tex||'');
  s=s.replace(/\\arg\s*\\(max|min)(?![a-zA-Z])(?!\s*\\limits)(?=\s*[_^])/g,'\\operatorname*{arg\\,$1}\\limits');
- s=s.replace(/\\operatorname\{\s*plim\s*\}(?=\s*[_^])/g,'\\operatorname*{plim}\\limits');
- s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
+ s=s.replace(/\\operatorname\{\s*plim\s*\}(?!\s*\\limits)(?=\s*[_^])/g,'\\operatorname*{plim}\\limits');
+ s=s.replace(/\\(lim|sum|prod|max|min|sup|inf|limsup|liminf|bigcup|bigcap|bigoplus|bigotimes)(?![a-zA-Z])(?!\s*\\(?:no)?limits)(?=\s*[_^])/g,'\\$1\\limits');
  return s;
 }
 function findBracedGroup(s,idx){
@@ -45,6 +45,18 @@ function findBracedGroup(s,idx){
  }
  return null;
 }
+function findTexArg(s,idx){
+ const n=s.length;
+ while(idx<n&&s[idx]===' ')idx++;
+ if(idx>=n)return null;
+ if(s[idx]==='{')return findBracedGroup(s,idx);
+ if(s[idx]==='\\'){
+  const m=s.slice(idx).match(/^\\[a-zA-Z]+/);
+  if(m)return [m[0],idx+m[0].length];
+  return idx+1<n?[s.slice(idx,idx+2),idx+2]:null;
+ }
+ return [s[idx],idx+1];
+}
 function enforceFracs(tex,display=false,fracDepth=0,scriptDepth=0){
  let out='',i=0,n=tex.length;
  while(i<n){
@@ -52,13 +64,9 @@ function enforceFracs(tex,display=false,fracDepth=0,scriptDepth=0){
    const m=tex.slice(i).match(/^\\(d?t?frac)(?![a-zA-Z])/);
    if(m){
     const orig=m[1];
-    let j=i+m[0].length;
-    while(j<n&&tex[j]===' ')j++;
-    const g1=findBracedGroup(tex,j);
+    const g1=findTexArg(tex,i+m[0].length);
     if(g1){
-     let j2=g1[1];
-     while(j2<n&&tex[j2]===' ')j2++;
-     const g2=findBracedGroup(tex,j2);
+     const g2=findTexArg(tex,g1[1]);
      if(g2){
       const num=enforceFracs(g1[0],display,fracDepth+1,scriptDepth);
       const den=enforceFracs(g2[0],display,fracDepth+1,scriptDepth);
