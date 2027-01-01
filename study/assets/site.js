@@ -45,7 +45,7 @@ function findBracedGroup(s,idx){
  }
  return null;
 }
-function enforceFracs(tex,fracDepth=0,scriptDepth=0){
+function enforceFracs(tex,display=false,fracDepth=0,scriptDepth=0){
  let out='',i=0,n=tex.length;
  while(i<n){
   if(tex[i]==='\\'){
@@ -60,9 +60,9 @@ function enforceFracs(tex,fracDepth=0,scriptDepth=0){
      while(j2<n&&tex[j2]===' ')j2++;
      const g2=findBracedGroup(tex,j2);
      if(g2){
-      const num=enforceFracs(g1[0],fracDepth+1,scriptDepth);
-      const den=enforceFracs(g2[0],fracDepth+1,scriptDepth);
-      const cmd=scriptDepth>0?'frac':fracDepth===0?'dfrac':orig==='tfrac'?'tfrac':'frac';
+      const num=enforceFracs(g1[0],display,fracDepth+1,scriptDepth);
+      const den=enforceFracs(g2[0],display,fracDepth+1,scriptDepth);
+      const cmd=scriptDepth>0?'frac':(display||fracDepth===0)?'dfrac':orig==='tfrac'?'tfrac':'frac';
       out+=`\\${cmd}{${num}}{${den}}`;
       i=g2[1];
       continue;
@@ -77,7 +77,7 @@ function enforceFracs(tex,fracDepth=0,scriptDepth=0){
    while(j<n&&tex[j]===' '){out+=tex[j];j++}
    if(j<n&&tex[j]==='{'){
     const g=findBracedGroup(tex,j);
-    if(g){out+=`{${enforceFracs(g[0],fracDepth,scriptDepth+1)}}`;i=g[1];continue}
+    if(g){out+=`{${enforceFracs(g[0],display,fracDepth,scriptDepth+1)}}`;i=g[1];continue}
    }
    i=j;
    continue;
@@ -87,7 +87,7 @@ function enforceFracs(tex,fracDepth=0,scriptDepth=0){
  return out;
 }
 function renderKatex(tex,display=false){
- const norm=enforceFracs(enforceLimits(tex.trim()));
+ const norm=enforceFracs(enforceLimits(tex.trim()),display);
  if(window.katex&&typeof window.katex.renderToString==='function'){
   try{return window.katex.renderToString(norm,{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
  }
