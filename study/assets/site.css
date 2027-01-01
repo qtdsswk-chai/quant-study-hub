@@ -540,6 +540,15 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowAppCard p{font-size:13.2px;line-height:1.72;color:#354c52;margin:0}
 .knowExampleBox{background:#f2f8ff;border:1px solid #c9dff5;border-radius:10px;padding:14px 16px}
 .knowExampleBox>strong{display:inline-flex;align-items:center;gap:6px;color:#164c82;font-size:13.8px;margin-bottom:7px}
+.knowBasicsBox{background:#f5f7ff;border:1px solid #d1dbf7;border-left:4px solid #3f66c4;border-radius:10px;padding:14px 16px}
+.knowBasicsBox>strong{display:inline-flex;align-items:center;gap:6px;color:#27448a;font-size:14px;margin-bottom:8px}
+.knowProofBox{border:1px solid #c6e0d6;border-left:4px solid #0f766e;border-radius:10px;background:#fafefd;padding:11px 15px}
+.knowProofBox summary{cursor:pointer;color:#0e554a;font-size:13.8px;display:flex;align-items:center;gap:6px}
+.knowProofBox summary:before{content:"▸";font-size:12px;transition:transform .15s}
+.knowProofBox[open] summary:before{transform:rotate(90deg)}
+.knowProofBody{margin-top:10px}
+.knowProofBody .knowSubFormula{margin:0 0 9px;padding:12px 14px;background:#fff}
+.knowArticle strong,.knowProse strong{color:#0f2e2a;font-weight:700}
 .knowIvBox{border:1px solid #dce6e4;border-radius:9px;padding:10px 14px;margin-bottom:9px;background:#fff}
 .knowIvBox summary{font-size:13.8px;color:#1d353b;line-height:1.55}
 .knowIvAns{margin-top:9px;padding-top:9px;border-top:1px dashed #d5e1df;font-size:13.6px;line-height:1.82;color:#2c4a45}

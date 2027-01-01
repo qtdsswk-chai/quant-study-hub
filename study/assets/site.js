@@ -27,7 +27,7 @@ const paths={
 };
 function ic(k,n=18){return `<svg class="ico" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const fmt=s=>esc(s).replace(/«([^»]+)»/g,'<code>$1</code>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const fmt=s=>fmtMath(s);
 function renderKatex(tex,display=false){
  if(window.katex&&typeof window.katex.renderToString==='function'){
   try{return window.katex.renderToString(tex.trim(),{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
@@ -35,17 +35,17 @@ function renderKatex(tex,display=false){
  return `<span class="mathFallback">${esc(tex.trim())}</span>`;
 }
 function fmtMath(s){
- const str=String(s??'');
- const parts=str.split(/(`[^`]+`|«[^»]+»)/g);
- return parts.map(seg=>{
-  if((seg.startsWith('`')&&seg.endsWith('`'))||(seg.startsWith('«')&&seg.endsWith('»')))return `<code>${esc(seg.slice(1,-1))}</code>`;
-  const tokens=seg.split(/(\$\$[\s\S]+?\$\$|\$[^\$\n]+?\$)/g);
-  return tokens.map(tk=>{
-   if(tk.startsWith('$$')&&tk.endsWith('$$')&&tk.length>4)return renderKatex(tk.slice(2,-2),true);
-   if(tk.startsWith('$')&&tk.endsWith('$')&&tk.length>2)return renderKatex(tk.slice(1,-1),false);
-   return esc(tk).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
-  }).join('');
- }).join('');
+ const raw=String(s??'');
+ const slots=[];
+ const stash=html=>{const k=`\u0000T${slots.length}\u0000`;slots.push(html);return k};
+ // 先提取代码块与 LaTeX 公式为占位符，避免 **...** 跨越 $...$ 或 `...` 时加粗失效！
+ let work=raw.replace(/(`[^`]+`|«[^»]+»)/g,m=>stash(`<code>${esc(m.slice(1,-1))}</code>`));
+ work=work.replace(/\$\$([\s\S]+?)\$\$/g,(_,tex)=>stash(renderKatex(tex,true)));
+ work=work.replace(/\$([^\$\n]+?)\$/g,(_,tex)=>stash(renderKatex(tex,false)));
+ work=esc(work);
+ work=work.replace(/\*\*([\s\S]+?)\*\*/g,'<strong>$1</strong>');
+ work=work.replace(/(?<!\*)\*(?!\s)([^*\n]+?)(?<!\s)\*(?!\*)/g,'<em>$1</em>');
+ return work.replace(/\u0000T(\d+)\u0000/g,(_,i)=>slots[+i]??'');
 }
 function fmtRichMath(s){
  return fmtMath(s).replace(/\n/g,'<br>');
@@ -208,7 +208,11 @@ function renderToday(){
 
  <h2>精华补充资料与网站操作手册（站内一键直达）</h2>
  <div class="chipBar" style="margin-bottom:20px">
-  <a class="chip" href="#knowledge">${ic('layers',14)}统计/金融/ML/DL 知识图谱（8 大方向）</a>
+  <a class="chip" href="#knowledge">${ic('layers',14)}统计/金融/ML/DL 知识库（57 章）</a>
+  <a class="chip" href="#knowledge/stat-prob/k-sp-2">1.2 贝叶斯共轭证明</a>
+  <a class="chip" href="#knowledge/stat-prob/k-sp-3">1.3 大数定律量化应用</a>
+  <a class="chip" href="#knowledge/stat-prob/k-sp-7">1.7 概率分布速查</a>
+  <a class="chip" href="#knowledge/factor-backtest/k-fb-6">5.6 A股因子全景图</a>
   ${previewButton('新增资料/笔记MD/00-网站操作手册.md',false,'网站操作手册（总指南）')}
   ${previewButton('新增资料/笔记MD/A股量化与中证500多因子实战手册.md',false,'A股制度与中证500多因子手册')}
   ${previewButton('新增资料/笔记本IPYNB/EP五股对齐与RankIC反例.ipynb',false,'EP五股对齐反例 Notebook')}
@@ -641,19 +645,23 @@ function renderKnowledge(){
 
     ${curItem.formula?`<section class="knowSec"><div class="knowSecLabel">核心公式速记</div>${renderFormulaBlock(curItem)}</section>`:''}
 
+    ${curItem.basics?`<section class="knowSec"><div class="knowBasicsBox"><strong>${ic('book',15)} 零基础概念补课（快速唤起记忆）</strong><div class="knowProse">${fmtRichMath(curItem.basics)}</div></div></section>`:''}
+
     ${curItem.intuition?`<section class="knowSec"><h3>一、直觉理解与背景</h3><p class="knowProse">${fmtRichMath(curItem.intuition)}</p></section>`:''}
 
     ${(curItem.derivations||[]).length?`<section class="knowSec"><h3>二、核心数学公式与推导要点</h3><div class="knowDerivList">${curItem.derivations.map(dv=>`<div class="knowDerivCard"><strong>${esc(dv.label)}</strong>${renderTexBox(dv.tex)}<p class="knowProse">${fmtRichMath(dv.note)}</p></div>`).join('')}</div></section>`:''}
 
-    <section class="knowSec"><h3>三、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
+    ${(curItem.proof||[]).length?`<section class="knowSec"><h3>三、详细证明与逐步推导过程（点击可折叠/展开）</h3><div class="knowDerivList">${curItem.proof.map(pf=>`<details class="knowProofBox" open><summary><strong>${esc(pf.step)}</strong></summary><div class="knowProofBody">${renderTexBox(pf.tex)}<p class="knowProse">${fmtRichMath(pf.note)}</p></div></details>`).join('')}</div></section>`:''}
 
-    <section class="knowSec"><h3>四、量化与金融实战用途</h3>
+    <section class="knowSec"><h3>${(curItem.proof||[]).length?'四':'三'}、核心知识点梳理</h3><p class="knowProse">${fmtRichMath(curItem.points)}</p></section>
+
+    <section class="knowSec"><h3>${(curItem.proof||[]).length?'五':'四'}、量化与金融实战用途</h3>
      ${(curItem.quantApplications||[]).length?`<div class="knowAppGrid">${curItem.quantApplications.map(qa=>`<div class="knowAppCard"><b>${esc(qa.scene)}</b><p>${fmtRichMath(qa.detail)}</p></div>`).join('')}</div>`:`<p class="knowProse">${fmtRichMath(curItem.quantUse)}</p>`}
     </section>
 
     ${curItem.example?`<section class="knowSec"><div class="knowExampleBox"><strong>${ic('bulb',15)} ${esc(curItem.example.title)}</strong><p class="knowProse">${fmtRichMath(curItem.example.body)}</p></div></section>`:''}
 
-    ${(curItem.interview||[]).length?`<section class="knowSec"><h3>五、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
+    ${(curItem.interview||[]).length?`<section class="knowSec"><h3>${(curItem.proof||[]).length?'六':'五'}、高频笔面试考法（先思考 60 秒再展开）</h3>${curItem.interview.map((iv,idx)=>`<details class="knowIvBox"><summary><b>面试题 ${idx+1}：</b>${fmtMath(iv.q)}</summary><div class="knowIvAns">${fmtRichMath(iv.a)}</div></details>`).join('')}</section>`:''}
 
     <section class="knowSec"><div class="knowTrapBanner"><strong>常见陷阱与防坑自检</strong><p>${fmtRichMath(curItem.trap)}</p></div></section>
 
@@ -912,7 +920,7 @@ function md(s){
   if(t.startsWith('![')&&t.includes('分段净值.png')){html+='<img alt="三阶段净值" src="'+fileURL('7-8周/研究结果/分段净值.png')+'">';continue}
   const title=t.match(/^(#{1,4})\s+(.*)/),tag=title?'h'+Math.min(4,title[1].length+1):t.startsWith('> ')?'blockquote':t.startsWith('- ')?'p':'p';
   const body=title?title[2]:t.startsWith('> ')?t.slice(2):t;
-  const content=fmt(body).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,rel)=>{
+  const content=fmt(body).replace(/\[([^\]]+)\]\(([^)]+)\)/g,(_,label,rel)=>{
    if(rel==='http://127.0.0.1:8765/')return '<a href="./simulator.html" target="_blank" rel="noopener">浏览器模拟交易台</a>';
    if(rel.startsWith('https://')||rel.startsWith('http://'))return `<a target="_blank" rel="noopener noreferrer" href="${rel}">${label}</a>`;
    try{
