@@ -28,6 +28,33 @@ const paths={
 function ic(k,n=18){return `<svg class="ico" aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${paths[k]}"/></svg>`}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const fmt=s=>esc(s).replace(/«([^»]+)»/g,'<code>$1</code>').replace(/`([^`]+)`/g,'<code>$1</code>');
+function renderKatex(tex,display=false){
+ if(window.katex&&typeof window.katex.renderToString==='function'){
+  try{return window.katex.renderToString(tex.trim(),{displayMode:display,throwOnError:false,strict:'ignore'})}catch{}
+ }
+ return `<span class="mathFallback">${esc(tex.trim())}</span>`;
+}
+function fmtMath(s){
+ const str=String(s??'');
+ const parts=str.split(/(`[^`]+`|«[^»]+»)/g);
+ return parts.map(seg=>{
+  if((seg.startsWith('`')&&seg.endsWith('`'))||(seg.startsWith('«')&&seg.endsWith('»')))return `<code>${esc(seg.slice(1,-1))}</code>`;
+  const tokens=seg.split(/(\$\$[\s\S]+?\$\$|\$[^\$\n]+?\$)/g);
+  return tokens.map(tk=>{
+   if(tk.startsWith('$$')&&tk.endsWith('$$')&&tk.length>4)return renderKatex(tk.slice(2,-2),true);
+   if(tk.startsWith('$')&&tk.endsWith('$')&&tk.length>2)return renderKatex(tk.slice(1,-1),false);
+   return esc(tk).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  }).join('');
+ }).join('');
+}
+function renderFormulaBlock(it){
+ const raw=String(it.formula||'').trim();
+ if(!raw)return '';
+ if(it.formulaKind==='code')return `<div class="knowFormula knowCode"><code>${esc(raw)}</code></div>`;
+ const tex=(raw.startsWith('$$')&&raw.endsWith('$$'))?raw.slice(2,-2).trim():raw;
+ return `<div class="knowFormula knowLatex">${renderKatex(tex,true)}</div>`;
+}
+window.addEventListener('katex-ready',()=>{if(view==='knowledge')renderKnowledge()});
 const btn=(a,k,title,extra='')=>`<button class="iconBtn" data-act="${a}" title="${title}" aria-label="${title}" ${extra}>${ic(k,17)}</button>`;
 const pad=n=>String(n).padStart(2,'0');
 const fileURL=p=>'./files/'+p.split('/').map(encodeURIComponent).join('/');
@@ -570,11 +597,11 @@ function renderKnowledge(){
          <label class="knowCheck"><input type="checkbox" data-know="${esc(it.id)}" ${ok?'checked':''}><span>${esc(it.title)}</span></label>
          <span class="pBadge ${pi[1]}">${pi[0]}</span>
         </div>
-        ${it.formula?`<div class="knowFormula"><code>${esc(it.formula)}</code></div>`:''}
+        ${it.formula?renderFormulaBlock(it):''}
         <div class="knowBody">
-         <p><b>核心要点：</b>${fmt(it.points)}</p>
-         <p><b>量化用途：</b>${fmt(it.quantUse)}</p>
-         <p class="knowTrap"><b>常见陷阱：</b>${fmt(it.trap)}</p>
+         <p><b>核心要点：</b>${fmtMath(it.points)}</p>
+         <p><b>量化用途：</b>${fmtMath(it.quantUse)}</p>
+         <p class="knowTrap"><b>常见陷阱：</b>${fmtMath(it.trap)}</p>
         </div>
         <div class="knowFoot">
          <div class="links" style="margin:0">${(it.links||[]).map(lk=>{const href=knowHref(lk.href);const ext=href.startsWith('http');return `<a class="chip" href="${esc(href)}" ${ext?'target="_blank" rel="noopener noreferrer"':''}>${esc(lk.label)}${ext?' ↗':' →'}</a>`}).join('')}</div>

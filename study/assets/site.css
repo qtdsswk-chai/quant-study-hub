@@ -458,8 +458,14 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .knowCheck{display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-size:14px;font-weight:600;color:#18332f;line-height:1.4}
 .knowCheck input{margin-top:3px;width:15px;height:15px;accent-color:var(--green);flex:none}
 .knowCard.ok .knowCheck span{color:#49756b;text-decoration:line-through}
-.knowFormula{background:#edf6f3;border:1px solid #d1e8e0;border-radius:7px;padding:6px 9px;overflow-x:auto}
-.knowFormula code{background:transparent;padding:0;color:#0d5b50;font-size:12px}
+.knowFormula{background:#f4faf7;border:1px solid #cce5dc;border-radius:9px;padding:11px 14px;overflow-x:auto;overflow-y:hidden;min-height:46px;display:flex;align-items:center;justify-content:center}
+.knowFormula.knowCode{justify-content:flex-start;background:#17242e;border-color:#243846}
+.knowFormula.knowCode code{background:transparent;padding:0;color:#d6eef5;font-size:12px;white-space:pre-wrap}
+.knowFormula.knowLatex{color:#0f2d2a;font-size:1.02em}
+.knowFormula .katex-display{margin:0;text-align:center;max-width:100%}
+.knowFormula .katex{font-size:1.02em;line-height:1.6}
+.knowBody .katex{font-size:1.02em;color:#123833}
+.mathFallback{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#134a42}
 .knowBody p{font-size:12.8px;line-height:1.68;color:#3d5359;margin:0 0 4px}
 .knowBody p.knowTrap{color:#8a4511;background:#fff8ed;border-left:2.5px solid #e0a64b;padding:4px 8px;border-radius:0 6px 6px 0;margin-top:3px}
 .knowFoot{margin-top:auto;display:flex;flex-direction:column;gap:7px;padding-top:4px}
