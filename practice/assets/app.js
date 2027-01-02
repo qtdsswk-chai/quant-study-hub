@@ -205,7 +205,7 @@ let codeMode='blank',hintShown=0,mockLeft=1500,mockTimer=null,libItems=[],libQue
 function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2800)}
 function save(){try{localStorage.setItem(storage,JSON.stringify(st));window.QuantSync?.touchLocal()}catch{toast('浏览器无法保存，请立即导出备份。')}}
 const items=m=>m==='code'?data.problems:m==='manual'?data.manual48:data.questions;
-const manualOrder=ch=>({1:1,2:2,3:3,4:4,10:5,11:6,12:7,13:8,14:9,5:10,6:11,7:12,8:13,9:14}[ch]??(20+Number(ch||0)));
+const manualOrder=ch=>({1:1,2:2,3:3,4:4,10:5,11:6,12:7,13:8,14:9,5:10,6:11,7:12,8:13,9:14,15:15,16:16,17:17,18:18,19:19,20:20,21:21,22:22,23:23}[ch]??(30+Number(ch||0)));
 const ordered=m=>{
   if(m==='talk')return [...items(m)].sort((a,b)=>a.page-b.page);
   if(m==='manual')return [...items(m)].sort((a,b)=>{
@@ -213,6 +213,8 @@ const ordered=m=>{
     if(dc)return dc;
     const dg=(a.greenbook?1:0)-(b.greenbook?1:0);
     if(dg)return dg;
+    const dq=(a.qre?1:0)-(b.qre?1:0);
+    if(dq)return dq;
     return a.id-b.id;
   });
   return items(m);
@@ -255,13 +257,14 @@ function head(){
 function allCompanies(){return [...new Set(data.manual48.flatMap(x=>x.companies))].sort((a,b)=>a.localeCompare(b,'zh'))}
 function rail(){
   const total=items(mode).length,done=items(mode).filter(a=>st.done[idFor(mode,a.id)]).length;
-  const label=mode==='code'?'编程题库（含新增）':mode==='manual'?'笔面试题库（含绿皮书）':'扩展口述题库';
+  const label=mode==='code'?'编程题库（含新增）':mode==='manual'?'笔面试题库（含绿皮书/研工）':'扩展口述题库';
   const gbCnt=mode==='manual'?data.manual48.filter(x=>x.greenbook).length:0;
-  const gbStrip=mode==='manual'&&gbCnt?`<div class="gbStat">已收录 <b>${gbCnt} 道绿皮书原题</b>（按知识点并入对应章节）</div>`:'';
-  const filterOpts=mode==='manual'?[['all','全部'],['gb','绿皮书原题'],['todo','待掌握'],['due','到期'],['star','收藏']]:[['all','全部'],['todo',mode==='code'?'未通过':'待掌握'],['due','到期'],['star','收藏']];
+  const qreCnt=mode==='manual'?data.manual48.filter(x=>x.qre).length:0;
+  const gbStrip=mode==='manual'&&(gbCnt||qreCnt)?`<div class="gbStat">已收录 <b>${gbCnt} 绿皮书原题</b>${qreCnt?` · <b>${qreCnt} 研工面试精选</b>`:''}</div>`:'';
+  const filterOpts=mode==='manual'?[['all','全部'],['gb','绿皮书原题'],['qre','研工精选'],['todo','待掌握'],['due','到期'],['star','收藏']]:[['all','全部'],['todo',mode==='code'?'未通过':'待掌握'],['due','到期'],['star','收藏']];
   const companySelect=mode==='manual'?`<select id="companyFilter" class="companySel" aria-label="按公司/来源筛选"><option value="ALL">全部机构/来源（${allCompanies().length} 项）</option>${allCompanies().map(c=>`<option value="${esc(c)}" ${companyFilter===c?'selected':''}>${esc(c)}</option>`).join('')}</select>`:'';
   const addBtn=mode==='manual'?btn('openAddQ',ic('plus',14)+'新增面经 / 面试题','sub fullBtn'):mode==='code'?btn('openAddP',ic('plus',14)+'新增编程题（自动验证）','sub fullBtn'):'';
-  $('#rail').innerHTML=`<div class="rh"><div class="progress-title"><strong>${label}</strong><span><b>${done}</b> / ${total}</span></div><div class="bar"><i style="width:${100*done/total}%"></i></div>${gbStrip}${addBtn}<label class="find">${ic('search',17)}<input id="find" type="search" placeholder="${mode==='code'?'搜题号、知识点或 Q10':'搜题干、绿皮书、公司或考点'}" aria-label="搜索题目" value="${esc(query)}"></label>${companySelect}<div class="filters">${filterOpts.map(([k,x])=>btn('filter:'+k,x,k===filter?'selected':'')).join('')}</div></div><div id="groups"></div>`;
+  $('#rail').innerHTML=`<div class="rh"><div class="progress-title"><strong>${label}</strong><span><b>${done}</b> / ${total}</span></div><div class="bar"><i style="width:${100*done/total}%"></i></div>${gbStrip}${addBtn}<label class="find">${ic('search',17)}<input id="find" type="search" placeholder="${mode==='code'?'搜题号、知识点或 Q10':'搜题干、绿皮书、研工或考点'}" aria-label="搜索题目" value="${esc(query)}"></label>${companySelect}<div class="filters">${filterOpts.map(([k,x])=>btn('filter:'+k,x,k===filter?'selected':'')).join('')}</div></div><div id="groups"></div>`;
   $('#find').oninput=e=>{query=e.target.value;groupList()};
   if($('#companyFilter'))$('#companyFilter').onchange=e=>{companyFilter=e.target.value;groupList()};
   groupList();
@@ -273,13 +276,13 @@ function groupList(){
     const group=all.filter(x=>{
       const k=idFor(mode,x.id);
       if(mode==='manual'&&companyFilter!=='ALL'&&!x.companies.includes(companyFilter))return false;
-      const hitFilter=filter==='all'||(filter==='gb'&&x.greenbook)||(filter==='todo'&&!st.done[k])||(filter==='due'&&isDue(k))||(filter==='star'&&st.star[k]);
-      const hay=mode==='manual'?[x.num,x.title,x.section,x.chapterName,x.gbChapter||'',x.sourceBadge||'',x.topic,x.prompt,x.companies.join(' '),x.source].join(' '):[x.title,g,x.topic,x.tag,x.no,x.no?'LC'+x.no:'',pad(x.id),x.kind,x.level].join(' ');
+      const hitFilter=filter==='all'||(filter==='gb'&&x.greenbook)||(filter==='qre'&&x.qre)||(filter==='todo'&&!st.done[k])||(filter==='due'&&isDue(k))||(filter==='star'&&st.star[k]);
+      const hay=mode==='manual'?[x.num,x.title,x.section,x.chapterName,x.gbChapter||'',x.qreChapter||'',x.sourceBadge||'',x.topic,x.prompt,x.companies.join(' '),x.source].join(' '):[x.title,g,x.topic,x.tag,x.no,x.no?'LC'+x.no:'',pad(x.id),x.kind,x.level].join(' ');
       return hitFilter&&hay.toLowerCase().includes(q);
     });
     if(!group.length)return '';
     const open=opens.has(i)||!!q||filter!=='all'||(mode==='manual'&&companyFilter!=='ALL');
-    return `<section class="group"><button class="ghead" data-act="group:${i}" aria-expanded="${open}"><span>${pad(i+1)}</span><b>${esc(g)}</b><small>${all.filter(a=>st.done[idFor(mode,a.id)]).length}/${all.length}</small>${ic(open?'down':'next',16)}</button>`+(open?group.map(a=>`<a title="${esc(plainTitle(a.title))}" class="qrow ${a.id===p.id?'current':''}" href="${active(mode,a.id)}">${dots(a,mode)}<span>${fmtMath(a.title)}</span>${a.greenbook?'<em class="gbMini" title="绿皮书原题">绿</em>':''}${st.star[idFor(mode,a.id)]?ic('star',14,true):`<small>${mode==='code'?(a.link?'#'+a.no:a.no):mode==='manual'?a.num:pad(a.id)}</small>`}</a>`).join(''):'')+'</section>';
+    return `<section class="group"><button class="ghead" data-act="group:${i}" aria-expanded="${open}"><span>${pad(i+1)}</span><b>${esc(g)}</b><small>${all.filter(a=>st.done[idFor(mode,a.id)]).length}/${all.length}</small>${ic(open?'down':'next',16)}</button>`+(open?group.map(a=>`<a title="${esc(plainTitle(a.title))}" class="qrow ${a.id===p.id?'current':''}" href="${active(mode,a.id)}">${dots(a,mode)}<span>${fmtMath(a.title)}</span>${a.greenbook?'<em class="gbMini" title="绿皮书原题">绿</em>':a.qre?'<em class="qreMini" title="研工面试精选">研</em>':''}${st.star[idFor(mode,a.id)]?ic('star',14,true):`<small>${mode==='code'?(a.link?'#'+a.no:a.no):mode==='manual'?a.num:pad(a.id)}</small>`}</a>`).join(''):'')+'</section>';
   }).join('')||`<p class="none">没有匹配项。试试换关键词或重置筛选。</p>`;
 }
 function problemTop(){
@@ -376,22 +379,26 @@ function scoreBar(){
 function manualView(){
   const srcHtml=p.sourceUrl?external(p.sourceUrl,p.source):`<span>${esc(p.source)}</span>`;
   const stepHtml=(p.steps||[]).map((s,i)=>`<li><b>步骤 ${i+1}：</b>${fmtMath(s)}</li>`).join('');
-  const isGB=!!p.greenbook;
+  const isGB=!!p.greenbook,isQRE=!!p.qre;
   const pdfBtn=isGB
     ?`<span class="gbMeta">绿皮书原题 · ${esc(p.gbChapter||'')} · 原书 P${esc(p.printedPage)} / PDF 第 ${esc(p.pdfPage)} 页</span>`
+    :isQRE
+    ?`<span class="qreMeta">研工面试精选 · ${esc(p.companies.filter(c=>c!=='研工面试精选').join(' / '))} · ${esc(p.qreChapter||'')}</span>`
     :(p.pdfPage?btn('openPdf:'+p.pdfPage,ic('book',16)+'站内打开手册第 '+p.pdfPage+' 页（含完整公式）','primary'):'<span class="muted">自建面经题，永久保存在 新增资料/自定义面试题.json。</span>');
-  const badges=`${pill(p.section)}${isGB?'<span class="gbBadge">绿皮书原题</span>':''}${p.companies.filter(c=>!(isGB&&c==='绿皮书原题')).map(c=>`<span class="label firm">${esc(c)}</span>`).join('')}${isGB&&p.gbChapter?`<span class="label">${esc(p.gbChapter)}</span>`:''}${p.custom?'<span class="label">自建</span>':''}`;
+  const badges=`${pill(p.section)}${isGB?'<span class="gbBadge">绿皮书原题</span>':''}${isQRE?'<span class="qreBadge">研工面试精选</span>':''}${p.companies.filter(c=>!(isGB&&c==='绿皮书原题')&&!(isQRE&&c==='研工面试精选')).map(c=>`<span class="label firm">${esc(c)}</span>`).join('')}${isGB&&p.gbChapter?`<span class="label">${esc(p.gbChapter)}</span>`:''}${isQRE&&p.qreChapter?`<span class="label">${esc(p.qreChapter)}</span>`:''}${p.custom?'<span class="label">自建</span>':''}`;
   const sideRef=isGB
     ?`<div class="dueBadge"><b>绿皮书原题</b> · ${esc(p.gbChapter||'')}（原书 P${esc(p.printedPage)} / PDF 第 ${esc(p.pdfPage)} 页）</div>`
+    :isQRE
+    ?`<div class="dueBadge"><b>研工面试精选</b> · ${esc(p.qreChapter||'')}（已核校重写推导）</div>`
     :(p.pdfPage?btn('openPdf:'+p.pdfPage,ic('book')+' 站内直达 PDF 第 '+p.pdfPage+' 页','sub fullBtn'):'');
   $('#work').innerHTML=`<article class="card interview">${problemTop()}<div class="talkbody">
   <div class="split"><div class="labels">${badges}</div>${clockBlock()}</div>
   <h1>${esc(p.num)}　${fmtMath(p.title)}</h1>
   <div class="promptBox"><strong>题目</strong><div class="mathProse">${fmtRichMath(p.prompt)}</div></div>
   <div class="topicLine"><b>核心考点：</b>${fmtMath(p.topic)}</div>
-  <div class="speak">${ic('mic',20)}<span>先独立推导或口述 60–90 秒，再逐层查看解题骨架与${isGB?'完整解答':'手册原页'}。</span></div>
+  <div class="speak">${ic('mic',20)}<span>先独立推导或口述 60–90 秒，再逐层查看解题骨架与${(isGB||isQRE)?'完整解答':'手册原页'}。</span></div>
   <details class="hint"><summary>${ic('bulb',16)} 先看解题步骤提纲（不直接剧透答案） ${ic('down',16)}</summary><ol class="stepList">${stepHtml}</ol></details>
-  ${btn('show','展开'+esc(p.answerKind)+(!isGB&&p.pdfPage?'与原页入口':'')+' '+ic('down',16),'primary')}
+  ${btn('show','展开'+esc(p.answerKind)+(!isGB&&!isQRE&&p.pdfPage?'与原页入口':'')+' '+ic('down',16),'primary')}
   <div id="answer" hidden>
     <div class="manualAns"><strong>${esc(p.answerKind)}</strong><div class="mathProse">${fmtRichMath(p.answer)}</div></div>
     <div class="linksRow">${pdfBtn}${btn('copyAi','复制 AI 模拟追问模板','sub')}</div>
@@ -572,7 +579,7 @@ function mockView(){
   const scored=st.mock.picks.filter(x=>x.score!==null).length;
   const rows=st.mock.picks.map((pk,idx)=>{
     const item=items(pk.m).find(x=>x.id===pk.id)||items(pk.m)[0];
-    return `<div class="mockCard"><div class="split"><div><small>${esc(pk.role)}</small><h3>${fmtMath(item.title)} ${item.greenbook?'<span class="gbBadge">绿皮书原题</span>':''}</h3><span class="muted">${pk.m==='manual'?esc(item.num+' · '+item.companies.join(' / ')):pk.m==='code'?esc(item.no+' · '+item.tag):'项目模拟题'}</span></div><a class="primary" href="${active(pk.m,item.id)}">去作答 →</a></div>
+    return `<div class="mockCard"><div class="split"><div><small>${esc(pk.role)}</small><h3>${fmtMath(item.title)} ${item.greenbook?'<span class="gbBadge">绿皮书原题</span>':item.qre?'<span class="qreBadge">研工面试精选</span>':''}</h3><span class="muted">${pk.m==='manual'?esc(item.num+' · '+item.companies.join(' / ')):pk.m==='code'?esc(item.no+' · '+item.tag):'项目模拟题'}</span></div><a class="primary" href="${active(pk.m,item.id)}">去作答 →</a></div>
     <div class="mockScore"><span>本题自评：</span>${[[0,'0 分（卡壳）'],[1,'1 分（会讲概念）'],[2,'2 分（能手算/手写）']].map(([v,lbl])=>btn('mscore:'+idx+'-'+v,lbl,pk.score===v?'primary':'sub')).join('')}</div></div>`;
   }).join('');
   const verdict=scored<4?'完成全部 4 题并自评后，这里会给出投递准备度建议。':totalScore>=7?'准备度高！建议立即投递目标私募量化研究实习。':totalScore>=4?'基础过关，针对 0/1 分题再刷 1 轮，同时边投递边复盘。':'先回到「填空脚手架」与「手册」补弱项，明天再抽一套重测。';
@@ -596,9 +603,9 @@ function reviewView(){
     return !!st[review][k];
   }).map(a=>{
     const k=idFor(m,a.id);
-    const label=m==='manual'?(a.greenbook?'绿皮书 '+a.num:'手册 '+a.num):m==='code'?'编程 '+a.no:'问答 '+pad(a.id);
+    const label=m==='manual'?(a.greenbook?'绿皮书 '+a.num:a.qre?'研工 '+a.num:'手册 '+a.num):m==='code'?'编程 '+a.no:'问答 '+pad(a.id);
     const scoreTag=st.score[k]!==undefined?` · ${st.score[k]}分`:'';
-    return `<a class="reviewrow" href="${active(m,a.id)}">${dots(a,m)}<div><small>${esc(label)}　/　${esc(groupOf(m,a))}${scoreTag}${st.due[k]?' · 下次 '+esc(st.due[k]):''}</small><b>${fmtMath(a.title)} ${a.greenbook?'<span class="gbMini">绿皮书原题</span>':''}</b>${st.note[k]?'<p>'+esc(st.note[k])+'</p>':''}</div>${ic('next')}</a>`;
+    return `<a class="reviewrow" href="${active(m,a.id)}">${dots(a,m)}<div><small>${esc(label)}　/　${esc(groupOf(m,a))}${scoreTag}${st.due[k]?' · 下次 '+esc(st.due[k]):''}</small><b>${fmtMath(a.title)} ${a.greenbook?'<span class="gbMini">绿皮书原题</span>':a.qre?'<span class="qreMini">研工精选</span>':''}</b>${st.note[k]?'<p>'+esc(st.note[k])+'</p>':''}</div>${ic('next')}</a>`;
   }).join('')).join('');
   $('#work').innerHTML=`<article class="card revision"><div class="split"><h1>${title}</h1>${btn('help',ic('help',17)+'使用与备份','sub')}</div><p>0 分排期明天复习，1 分排期 3 天后，2 分/全部用例通过排期 7 天后。</p>${rows||`<div class="empty">${ic('list',36)}<b>这里暂时没有记录</b><span>先从「手册」抽一道真题，或去「编程」做 Q7–Q18 量化实操题。</span><div class="linksRow"><a class="primary" href="#manual/1">刷手册真题 ${ic('send',16)}</a><a class="sub" href="#code/37">练量化编程 Q7</a></div></div>`}</article>`;
 }

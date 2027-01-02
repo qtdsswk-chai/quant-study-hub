@@ -194,7 +194,7 @@ const tabs=[
  ['today','target','今日总览'],
  ['learn','book','课程学习'],
  ['drills','zap','戒AI微练'],
- ['knowledge','layers','统计知识'],
+ ['knowledge','layers','知识点汇总'],
  ['lab','lab','项目实验室'],
  ['library','folder','资料库'],
  ['notes','notes','我的笔记']
@@ -303,7 +303,7 @@ function renderToday(){
 
  <h2>精华补充资料与网站操作手册（站内一键直达）</h2>
  <div class="chipBar" style="margin-bottom:20px">
-  <a class="chip" href="#knowledge">${ic('layers',14)}统计/金融/ML/DL 知识库（57 章）</a>
+  <a class="chip" href="#knowledge">${ic('layers',14)}知识点汇总（${(C.knowledge||[]).length} 大方向 / ${(C.knowledge||[]).reduce((s,d)=>s+(d.items||[]).length,0)} 章）</a>
   <a class="chip" href="#knowledge/stat-prob/k-sp-2">1.2 贝叶斯共轭证明</a>
   <a class="chip" href="#knowledge/stat-prob/k-sp-3">1.3 大数定律量化应用</a>
   <a class="chip" href="#knowledge/stat-prob/k-sp-7">1.7 概率分布速查</a>
@@ -637,7 +637,7 @@ async function saveNewDrill(){
  C.drills.push(item);drillId=item.id;$('#modal').close();notify('已校验并保存（可在「云端同步」同步到 GitHub！）');renderDrills();
 }
 
-/* ===== 统计知识独立专题页（8 大方向总览 + 独立章节精读页） ===== */
+/* ===== 知识点汇总独立专题页（多方向总览 + 独立章节精读页） ===== */
 function knowHref(raw){
  if(!raw)return '#knowledge';
  if(raw.startsWith('practice:')){
@@ -661,11 +661,11 @@ function renderKnowledge(){
   const q=knowQuery.trim().toLowerCase();
   const matches=q?allFlat.filter(({d,it})=>[d.title,it.num,it.title,it.formula,it.intuition,it.points,it.quantUse,it.trap,JSON.stringify(it.derivations||[]),JSON.stringify(it.quantApplications||[]),JSON.stringify(it.interview||[])].join(' ').toLowerCase().includes(q)):[];
   main.innerHTML=`<div class="widePage">
-  <div class="todayHero knowHero"><div><div class="eyelabel">量化实习核心知识教材 · 8 大独立专题页</div><h1>统计、金融、机器学习与深度学习知识库</h1><p>已将 <b>${domains.length} 大方向</b> 拆分为独立精读专题，共 <b>${totalItems} 个小章节</b>：每章均包含直觉讲解、详细 LaTeX 公式推导、金融/量化用途、手算算例、面试真题与常见陷阱（进度支持云端跨电脑同步）。</p></div>
+  <div class="todayHero knowHero"><div><div class="eyelabel">量化实习核心知识教材 · ${domains.length} 大独立专题页</div><h1>知识点汇总（统计 / 金融 / 衍生品 / 风控 / ML / DL / 工程）</h1><p>已将 <b>${domains.length} 大方向</b> 拆分为独立精读专题，共 <b>${totalItems} 个小章节</b>：每章均包含直觉讲解、详细 LaTeX 公式推导、金融/量化用途、手算算例、面试真题与常见陷阱（进度支持云端跨电脑同步）。</p></div>
   <div class="heroStats"><div><b>${doneCount}/${totalItems}</b><span>已掌握章节</span></div><div><b>${domains.length}</b><span>独立专题页</span></div><div><b>${totalRes}</b><span>公开学习源</span></div></div></div>
 
   <div class="knowTools pane">
-   <input type="search" id="knowSearch" placeholder="跨 8 大方向搜索任意知识点、公式、场景或面试题（如：FWL、Ledoit、Newey-West、Purge、GRU、Welford）" value="${esc(knowQuery)}">
+   <input type="search" id="knowSearch" placeholder="跨 ${domains.length} 大方向搜索任意知识点、公式、场景或面试题（如：FWL、Ledoit、Dupire、VaR、Copula、GARCH、TWAP、Numba）" value="${esc(knowQuery)}">
    ${q?`<button class="plain smBtn" id="clearKnowQ">清除搜索</button>`:''}
   </div>
 
@@ -675,7 +675,7 @@ function renderKnowledge(){
    ${domains.map((d,di)=>{
     const dc=d.items.filter(it=>doneSet.has(it.id)).length;
     return `<article class="knowOvCard pane">
-     <div class="flex"><span class="knowDomIdx">专题 0${di+1}</span><span class="pBadge pCore">${esc(d.badge)}</span></div>
+     <div class="flex"><span class="knowDomIdx">专题 ${String(di+1).padStart(2,'0')}</span><span class="pBadge pCore">${esc(d.badge)}</span></div>
      <h2>${esc(d.title)}</h2>
      <p class="small">${esc(d.summary)}</p>
      <div class="knowOvChapters">${d.items.map(it=>`<a href="#knowledge/${esc(d.id)}/${esc(it.id)}" class="knowOvChap ${doneSet.has(it.id)?'ok':''}"><span>${esc(it.num||'')}</span><b>${esc(it.title)}</b>${doneSet.has(it.id)?ic('done',13):''}</a>`).join('')}</div>
@@ -702,8 +702,8 @@ function renderKnowledge(){
 
  main.innerHTML=`<div class="widePage knowReaderWrap">
   <div class="knowTopBar">
-   <a class="plain smBtn" href="#knowledge">${ic('left',14)}返回 8 大方向总览</a>
-   <div class="knowDomPills">${domains.map((d,di)=>`<a class="chip ${d.id===activeDomain.id?'on':''}" href="#knowledge/${esc(d.id)}">0${di+1} ${esc(d.title.split('（')[0].slice(0,8))}</a>`).join('')}</div>
+   <a class="plain smBtn" href="#knowledge">${ic('left',14)}返回 ${domains.length} 大方向总览</a>
+   <div class="knowDomPills">${domains.map((d,di)=>`<a class="chip ${d.id===activeDomain.id?'on':''}" href="#knowledge/${esc(d.id)}">${String(di+1).padStart(2,'0')} ${esc(d.title.split('（')[0].slice(0,8))}</a>`).join('')}</div>
   </div>
 
   <div class="knowReaderLayout">
@@ -764,7 +764,7 @@ function renderKnowledge(){
 
     <div class="knowPager">
      ${prevPair?`<a class="plain" href="#knowledge/${esc(prevPair.d.id)}/${esc(prevPair.it.id)}">${ic('left',15)}<span>上一章：${esc(prevPair.it.num)} ${esc(prevPair.it.title.slice(0,14))}</span></a>`:'<span></span>'}
-     ${nextPair?`<a class="primary" href="#knowledge/${esc(nextPair.d.id)}/${esc(nextPair.it.id)}"><span>下一章：${esc(nextPair.it.num)} ${esc(nextPair.it.title.slice(0,14))}</span>${ic('right',15)}</a>`:'<a class="plain" href="#knowledge">已完成全部 8 大专题 · 返回总览</a>'}
+     ${nextPair?`<a class="primary" href="#knowledge/${esc(nextPair.d.id)}/${esc(nextPair.it.id)}"><span>下一章：${esc(nextPair.it.num)} ${esc(nextPair.it.title.slice(0,14))}</span>${ic('right',15)}</a>`:`<a class="plain" href="#knowledge">已完成全部 ${domains.length} 大专题 · 返回总览</a>`}
     </div>
    </article>
   </div>

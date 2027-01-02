@@ -232,13 +232,17 @@ def build_practice(exclude_pdfs: bool):
     base_bank = json.loads((PRACTICE_SRC / '练习网站/problems.json').read_text(encoding='utf-8'))
     custom_p = load_json_list(PRACTICE_SRC / '新增资料/自定义编程题.json')
     base_manual = json.loads((PRACTICE_SRC / '练习网站/manual48.json').read_text(encoding='utf-8'))
+    gb_manual = load_json_list(PRACTICE_SRC / '练习网站/greenbook.json')
+    qre_manual = load_json_list(PRACTICE_SRC / '练习网站/qre_interviews.json')
     custom_q = load_json_list(PRACTICE_SRC / '新增资料/自定义面试题.json')
     interviews = json.loads((PRACTICE_SRC / '练习网站/interviews.json').read_text(encoding='utf-8'))
 
     # 静态站包含全部 6 组测试用例，供浏览器端 Pyodide 即时判题（完全无需后端）
     start_payload = dict(
         problems=list(base_bank) + custom_p,
-        manual48=list(base_manual) + custom_q,
+        manual48=list(base_manual) + list(gb_manual) + list(qre_manual) + custom_q,
+        greenbookCount=len(gb_manual),
+        qreCount=len(qre_manual),
         manualPages=64,
         hasPdf=(not exclude_pdfs and guide_src.is_file()),
         excludePdfs=exclude_pdfs,
