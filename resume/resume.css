@@ -15,6 +15,7 @@
 .tpl-chip.on { background: var(--teal-soft); color: var(--teal-2); border-color: #96d1c8; }
 
 .tpl-card { display: flex; flex-direction: column; gap: 9px; }
+.tpl-card.tpl-selected { border: 1.8px solid var(--teal); background: linear-gradient(180deg, #f1fbf9 0%, #fff 56%); }
 .tpl-card h3 { margin: 0; font-size: 17px; }
 .tpl-card p { margin: 0; font-size: 13px; color: var(--muted); }
 .tpl-meta { font-size: 12.5px; background: #f6f9f8; padding: 9px 11px; border-radius: 9px; border: 1px solid #e4ecea; }
@@ -133,6 +134,133 @@
   border-bottom: 1px solid #cbd5e1; padding-bottom: 1px;
 }
 .tpl-compact .r-contact { font-size: 0.87em; line-height: 1.5; color: #334155; }
+
+/* 模板 4: hijiangtao/resume 中文经典单栏（忠实复刻 resume.cls + resume-zh_CN.tex + preview） */
+.tpl-hijiangtao {
+  font-family: "Times New Roman", "Liberation Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+  padding: calc(var(--r-pad, 13.5mm) * 0.92) calc(var(--r-pad, 13.5mm) * 1.28) !important;
+  color: #000;
+}
+.tpl-hijiangtao.sans {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+.tpl-hijiangtao.serif {
+  font-family: "Times New Roman", "Liberation Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+}
+.tpl-hijiangtao .hj-head {
+  text-align: center;
+  margin-bottom: 6px;
+}
+.tpl-hijiangtao .hj-name {
+  font-size: 2.18em;
+  font-weight: 500;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  line-height: 1.18;
+  color: #000;
+}
+.tpl-hijiangtao .hj-contact {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.98em;
+  line-height: 1.45;
+  color: #111;
+  margin-top: 3px;
+}
+.tpl-hijiangtao.serif .hj-contact {
+  font-family: "Times New Roman", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+}
+.tpl-hijiangtao .hj-subcontact {
+  font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  font-size: 0.85em;
+  color: #444;
+  margin-top: 1px;
+}
+.tpl-hijiangtao .hj-sec {
+  margin-top: 8px;
+}
+.tpl-hijiangtao .hj-sec-title {
+  font-size: 1.22em;
+  font-weight: 600;
+  font-variant: small-caps;
+  letter-spacing: 0.02em;
+  color: #000;
+  border-bottom: 0.75px solid #111;
+  padding-bottom: 1.5px;
+  margin-bottom: 4px;
+  line-height: 1.25;
+}
+.tpl-hijiangtao .hj-summary {
+  font-size: 0.96em;
+  line-height: 1.42;
+  color: #111;
+  text-align: justify;
+}
+.tpl-hijiangtao .hj-sub {
+  margin-top: 4px;
+}
+.tpl-hijiangtao .hj-sub:first-child {
+  margin-top: 2px;
+}
+.tpl-hijiangtao .hj-sub-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 1.02em;
+  line-height: 1.32;
+}
+.tpl-hijiangtao .hj-sub-title {
+  color: #000;
+}
+.tpl-hijiangtao .hj-sub-title strong {
+  font-weight: 700;
+}
+.tpl-hijiangtao .hj-sub-title em {
+  font-style: italic;
+}
+.tpl-hijiangtao .hj-sub-date {
+  white-space: nowrap;
+  color: #111;
+  font-size: 0.96em;
+  font-weight: 400;
+  flex-shrink: 0;
+}
+.tpl-hijiangtao .hj-edu-detail {
+  font-size: 0.94em;
+  line-height: 1.36;
+  color: #111;
+  padding-left: 2px;
+  margin-top: 1px;
+}
+.tpl-hijiangtao ul.hj-list {
+  margin: 2px 0 0;
+  padding-left: 1.45em;
+  list-style-type: disc;
+}
+.tpl-hijiangtao ul.hj-list li {
+  margin-bottom: 1.5px;
+  font-size: 0.95em;
+  line-height: 1.38;
+  color: #111;
+}
+.tpl-hijiangtao .hj-dated-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.95em;
+  line-height: 1.42;
+  color: #111;
+}
+.tpl-hijiangtao .hj-dated-line .hj-sub-date {
+  font-size: 0.94em;
+}
+.hj-banner {
+  width: 100%; max-width: 210mm; background: #f2faf8; border: 1px solid #b8ded9;
+  border-radius: 10px; padding: 8px 13px; font-size: 12.5px; color: #134e4a;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.hj-banner a { font-weight: 600; }
 
 /* 一页纸溢出提示线 */
 #a4Paper.overflow { outline: 2.5px dashed #b91c1c; }

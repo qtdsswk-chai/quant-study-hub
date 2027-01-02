@@ -262,15 +262,19 @@ def build_practice(exclude_pdfs: bool):
 
 
 def build_resume_docs():
-    # 将两份简历参考 MD 同步到 resume/data/ 供简历工坊内嵌查阅
-    r_data = HUB / 'resume/data'
-    r_data.mkdir(parents=True, exist_ok=True)
-    for src, dst_name in [
-        (STUDY_SRC / '统计研二一页简历与投递启动包.md', 'starter-guide.md'),
-        (STUDY_SRC / '新增资料/笔记MD/量化项目实现与简历STAR指南.md', 'star-guide.md'),
-    ]:
-        if src.is_file():
-            shutil.copy2(src, r_data / dst_name)
+    # 将两份简历参考 MD 同步到云端与本地 resume/data/ 供简历工坊内嵌查阅
+    targets = [HUB / 'resume/data']
+    local_r_data = STUDY_SRC / '学习网站/resume/data'
+    if local_r_data.parent.is_dir():
+        targets.append(local_r_data)
+    for r_data in targets:
+        r_data.mkdir(parents=True, exist_ok=True)
+        for src, dst_name in [
+            (STUDY_SRC / '统计研二一页简历与投递启动包.md', 'starter-guide.md'),
+            (STUDY_SRC / '新增资料/笔记MD/量化项目实现与简历STAR指南.md', 'star-guide.md'),
+        ]:
+            if src.is_file():
+                shutil.copy2(src, r_data / dst_name)
 
 
 def folder_size_mb(root: Path) -> float:

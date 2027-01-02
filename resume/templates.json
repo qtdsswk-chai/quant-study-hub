@@ -1,5 +1,21 @@
 [
   {
+    "id": "hijiangtao-resume",
+    "name": "hijiangtao/resume（已内置 · 你的首选）",
+    "platform": "GitHub · MIT",
+    "category": ["quant", "chinese", "latex"],
+    "ats": "极佳（单栏黑白）",
+    "lang": "中文 / 英文",
+    "url": "https://github.com/hijiangtao/resume/tree/master",
+    "secondaryUrl": "https://github.com/hijiangtao/resume/releases",
+    "secondaryLabel": "官方 Releases 下载",
+    "editorPreset": "hijiangtao",
+    "selected": true,
+    "bestFor": "你的当前主力模板！一页 A4 高密度学术感中文技术 / 量化研究实习简历",
+    "pros": "居中 small-caps 姓名 + 无衬线联系行 + 全宽细分割线标题 + 右对齐日期（resume.cls 复刻），黑白极简高信息密度，已完整内置实时 A4 预览及双模式 XeLaTeX 导出",
+    "cons": "原生仓库内含 37MB Adobe 字体（仅限个人编译勿二次分发）；本站「导出 LaTeX」已自动生成 Overleaf 免字体直编版，同时支持导出原生 resume-zh_CN.tex"
+  },
+  {
     "id": "jakes-resume",
     "name": "Jake's Resume",
     "platform": "Overleaf / GitHub",
@@ -36,22 +52,9 @@
     "lang": "中文 / 英文双语",
     "url": "https://github.com/billryan/resume",
     "editorPreset": "academic",
-    "bestFor": "国内量化私募、公募、券商金工与互联网数据岗的首选中文 LaTeX",
+    "bestFor": "国内量化私募、公募、券商金工与互联网数据岗的首选中文 LaTeX（hijiangtao 上游蓝本）",
     "pros": "原生支持 XeLaTeX 与中文思源字体，分隔线雅致克制，非常适合研二学术感简历",
     "cons": "首次本地配置字体略繁琐（推荐直接在 Overleaf 编译或使用本站在线编辑器导出 PDF）"
-  },
-  {
-    "id": "hijiangtao-resume",
-    "name": "hijiangtao/resume",
-    "platform": "GitHub",
-    "category": ["chinese", "latex"],
-    "ats": "良好（单栏紧凑）",
-    "lang": "中文 / 英文",
-    "url": "https://github.com/hijiangtao/resume",
-    "editorPreset": "academic",
-    "bestFor": "希望一页 A4 容纳较多研究项目细节的中文技术/量化简历",
-    "pros": "比 moderncv 更紧凑美观，层次分明，无多余花哨色块",
-    "cons": "仓库年代偏早，若用新版 TeXLive 编译需按说明核对宏包"
   },
   {
     "id": "deedy-chinese",
@@ -64,7 +67,7 @@
     "editorPreset": "compact",
     "bestFor": "校招/实习一页塞下大量课程、项目与技术栈（国内直投 HR PDF 阅读极快）",
     "pros": "视觉重心突出、左窄右宽极省空间、中文已适配",
-    "cons": "部分老旧 ATS 解析双栏可能乱序；外资网申建议改用单栏 Jake 风"
+    "cons": "部分老旧 ATS 解析双栏可能乱序；外资网申建议改用单栏 hijiangtao / Jake 风"
   },
   {
     "id": "deedy-resume",
