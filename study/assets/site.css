@@ -624,3 +624,259 @@ blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid #88c2b0;backgrou
 .labPrevBody h2{font-size:15.5px;margin:16px 0 6px;border-bottom:1px solid #e4ece9;padding-bottom:4px}
 .labPrevBody table{font-size:12px}
 @media(max-width:960px){.labSplitEdit{grid-template-columns:1fr}}
+
+
+/* ===== Horizon UI Multi-Hue Visual Theme v4 (Pure CSS Layer · Preserves KaTeX & Layout) ===== */
+:root{
+ --green:#4318ff;--dark:#2f0fd1;--pale:#eef2ff;--ink:#1b2559;--muted:#5e6e8e;--line:#e2e8f5;--wash:#f4f7fe;
+ --hz-indigo:#4318ff;--hz-violet:#7c3aed;--hz-sky:#0284c7;--hz-teal:#0d9488;--hz-emerald:#059669;
+ --hz-amber:#d97706;--hz-orange:#ea580c;--hz-rose:#e11d48;--hz-pink:#db2777;--hz-blue:#2563eb;
+ --hz-shadow:0 12px 32px rgba(67,24,255,.05),0 4px 12px rgba(27,37,89,.04);
+ --hz-shadow-lg:0 20px 44px rgba(67,24,255,.10),0 6px 18px rgba(27,37,89,.06);
+ --hz-grad:linear-gradient(135deg,#4318ff 0%,#6d28d9 52%,#0ea5e9 100%);
+ --hz-rainbow:linear-gradient(90deg,#4318ff 0%,#8b5cf6 28%,#0ea5e9 56%,#05cd99 82%,#ffb547 100%);
+}
+html{background-color:var(--wash)}
+body{
+ color:var(--ink);
+ background-color:var(--wash);
+ background-image:
+  radial-gradient(ellipse 64% 40% at 4% 0%,rgba(99,102,241,.085),transparent 62%),
+  radial-gradient(ellipse 52% 38% at 96% 2%,rgba(14,165,233,.095),transparent 60%),
+  radial-gradient(ellipse 48% 34% at 90% 94%,rgba(5,205,153,.07),transparent 62%),
+  radial-gradient(ellipse 42% 30% at 10% 90%,rgba(244,63,94,.045),transparent 64%);
+ background-attachment:fixed;
+}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+code{color:#3730a3;background:#eef2ff;border:1px solid #e0e7ff;border-radius:5px}
+
+/* Glassmorphic Top Header + Rainbow Underline */
+#top{
+ background:rgba(255,255,255,.86);
+ backdrop-filter:saturate(1.5) blur(14px);
+ -webkit-backdrop-filter:saturate(1.5) blur(14px);
+ border-bottom:1px solid rgba(203,213,238,.72);
+ box-shadow:0 4px 20px rgba(27,37,89,.035);
+}
+#top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--hz-rainbow);opacity:.72;pointer-events:none}
+.brand{color:#1b2559;font-weight:800;letter-spacing:-.01em}
+#nav a{color:#5e6e8e;font-weight:600}
+#nav a:hover{color:var(--hz-indigo)}
+#nav a.active{color:var(--hz-indigo);font-weight:750}
+#nav a.active:after,#readNav .active:after,.libTabs .active:after{background:var(--hz-rainbow);height:3px}
+.topSiteLink{
+ background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 100%);
+ border:1px solid #c7d2fe;color:#3730a3;border-radius:999px;font-weight:650;padding:5px 13px;
+}
+.topSiteLink:hover{background:linear-gradient(135deg,#e0e7ff 0%,#bae6fd 100%);color:#3110d6;transform:translateY(-1px)}
+#online{color:#059669;font-weight:600}
+#online i{background:#05cd99;box-shadow:0 0 0 4px #dcfce7}
+
+/* Primary Buttons */
+.primary{
+ background:var(--hz-grad);border-radius:10px;font-weight:650;
+ box-shadow:0 6px 16px rgba(67,24,255,.22);
+}
+.primary:hover{background:var(--hz-grad);filter:brightness(1.06);box-shadow:0 9px 20px rgba(67,24,255,.28)}
+.runBtn{
+ background:linear-gradient(135deg,#05cd99 0%,#059669 100%);border-radius:10px;font-weight:700;
+ box-shadow:0 6px 14px rgba(5,150,105,.25);
+}
+.runBtn:hover:not(:disabled){background:linear-gradient(135deg,#10b981 0%,#047857 100%);filter:brightness(1.05)}
+.plain{border-color:#d5def2;color:#273469;border-radius:10px;font-weight:600}
+.plain:hover:not(:disabled){border-color:#a5b4fc;background:#f8faff;color:var(--hz-indigo)}
+.checked{color:#059669;background:#dcfce7;border-color:#a7f3d0;border-radius:10px;font-weight:650}
+
+/* Sidebar */
+#rail{background:rgba(255,255,255,.94);border-right:1px solid var(--line);box-shadow:4px 0 18px rgba(27,37,89,.025)}
+.progress span b{color:var(--hz-indigo)}
+progress::-webkit-progress-value{background:var(--hz-rainbow)}
+progress::-moz-progress-bar{background:var(--hz-indigo)}
+.dayList a{color:#47557a;border-radius:9px}
+.dayList a:hover{background:#f1f5ff;color:var(--hz-indigo)}
+.dayList a[aria-current]{background:linear-gradient(90deg,#eef2ff 0%,#e0f2fe 100%);color:#3110d6;font-weight:700}
+.dayList a[aria-current] .dayNo{color:var(--hz-indigo)}
+.dayList svg{color:#059669}
+.dayList i.here{background:var(--hz-indigo);box-shadow:0 0 0 3px #c7d2fe}
+.pDot.pCore{background:#4318ff}
+.pBadge.pCore{background:#eef2ff;color:#4318ff;border:1px solid #c7d2fe}
+.pBadge.pRec{background:#fef3c7;color:#b45309;border:1px solid #fde68a}
+.pBadge.pOpt{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+
+/* Elevated Rounded Cards & Panes */
+.pane{border-radius:18px;border:1px solid rgba(203,213,238,.66);box-shadow:var(--hz-shadow)}
+
+/* Lesson Hero (Indigo-Sky Mesh + Vibrant SVG) */
+.lessonHero{
+ border-radius:20px;border:1px solid #c7d2fe;
+ background:linear-gradient(115deg,#eef2ff 0%,#e0e7ff 48%,#e0f2fe 100%);
+ box-shadow:0 12px 28px rgba(67,24,255,.08);
+}
+.eyebrow b{background:var(--hz-grad);color:#fff;box-shadow:0 4px 10px rgba(67,24,255,.22)}
+.eyebrow,.meta{color:#47557a}
+.lessonHero h1{color:#1b2559;font-weight:750}
+.meta a{color:#3730a3;font-weight:550}
+.inlineMetaBtn{color:#3730a3;border-color:#c7d2fe;background:rgba(255,255,255,.78)}
+
+/* Midnight Space Navy Code Console */
+.codePanel{background:#0b1437;border-color:#1b2559;border-radius:18px;box-shadow:0 14px 30px rgba(11,20,55,.16)}
+.editorHead{background:#111c44;border-bottom:1px solid #1e2d5e}
+#editor,#editor .ace_gutter{background:#0b1437;color:#e8eeff}
+#editor .ace_gutter{color:#64749b}
+#editor .ace_keyword,#editor .ace_storage{color:#c4b5fd}
+#editor .ace_support.ace_function,#editor .ace_entity.ace_name.ace_function{color:#38bdf8}
+#editor .ace_string{color:#6ee7b7}
+#editor .ace_constant.ace_numeric{color:#fbbf24}
+#editor .ace_comment{color:#7c8fb5}
+#editor .ace_marker-layer .ace_selection{background:#2d3f85}
+.runBar{background:#111c44;border-top:1px solid #1e2d5e}
+.setupStrip{background:#14204f;border-bottom:1px solid #243470;color:#cbd5ff}
+.setupStrip code{background:#1e2e68;color:#7dd3fc;border:0}
+.nbSrc{background:#0b1437;color:#e8eeff}
+.tip,.band{background:linear-gradient(90deg,#eef2ff 0%,#f0f9ff 100%);border:1px solid #dbe4ff;color:#2e3d70;border-radius:12px}
+.tip b{color:var(--hz-indigo)}
+
+/* Today Overview: Vivid Horizon Mesh Hero + Diverse Multi-Hue Cards */
+.todayHero{
+ position:relative;overflow:hidden;isolation:isolate;border-radius:22px;border:0;
+ background:linear-gradient(125deg,#3110d6 0%,#4318ff 36%,#6d28d9 66%,#0284c7 100%);
+ box-shadow:0 20px 46px rgba(67,24,255,.22);padding:28px 32px;
+}
+.todayHero::before{
+ content:"";position:absolute;z-index:-1;right:-80px;top:-110px;width:340px;height:340px;
+ background:radial-gradient(circle,rgba(5,205,153,.42) 0%,rgba(14,165,233,.14) 48%,transparent 72%);
+}
+.todayHero::after{
+ content:"";position:absolute;z-index:-1;left:-70px;bottom:-120px;width:280px;height:280px;
+ background:radial-gradient(circle,rgba(244,63,94,.30) 0%,rgba(251,191,36,.12) 48%,transparent 72%);
+}
+.todayHero .eyelabel{color:#c7d2fe}
+.todayHero h1{color:#fff;font-weight:800;letter-spacing:-.02em}
+.todayHero p{color:rgba(255,255,255,.90)}
+.heroStats>div{
+ background:rgba(255,255,255,.16);backdrop-filter:blur(10px);
+ border:1px solid rgba(255,255,255,.28);border-radius:15px;position:relative;overflow:hidden;
+}
+.heroStats>div::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
+.heroStats>div:nth-child(1)::before{background:#a5b4fc}
+.heroStats>div:nth-child(2)::before{background:#34d399}
+.heroStats>div:nth-child(3)::before{background:#fbbf24}
+.heroStats>div:nth-child(4)::before{background:#fb7185}
+.heroStats b{color:#fff;font-weight:800}
+.heroStats span{color:rgba(255,255,255,.88)}
+
+.triCard{position:relative;overflow:hidden;border-top:4px solid var(--hz-indigo);transition:transform .18s,box-shadow .18s}
+.triCard:hover{transform:translateY(-3px);box-shadow:var(--hz-shadow-lg)}
+.triCard:nth-child(1){border-top-color:#4318ff}
+.triCard:nth-child(1) .triNum{background:linear-gradient(135deg,#4318ff,#7c3aed);color:#fff}
+.triCard:nth-child(2){border-top-color:#f59e0b}
+.triCard:nth-child(2) .triNum{background:linear-gradient(135deg,#f59e0b,#f43f5e);color:#fff}
+.triCard:nth-child(2) .primary{background:linear-gradient(135deg,#f59e0b,#f43f5e);box-shadow:0 6px 16px rgba(244,63,94,.24)}
+.triCard:nth-child(3){border-top-color:#059669}
+.triCard:nth-child(3) .triNum{background:linear-gradient(135deg,#059669,#0ea5e9);color:#fff}
+.triNum{width:34px;height:26px;border-radius:8px;box-shadow:0 4px 10px rgba(27,37,89,.12)}
+
+.trackCard{border-top:4px solid #cbd5e1;transition:all .18s}
+.trackCard:hover{transform:translateY(-2px);box-shadow:var(--hz-shadow-lg)}
+.trackCard:nth-child(1).sel{border-color:#f43f5e;background:#fff1f2;box-shadow:0 0 0 3px rgba(244,63,94,.14)}
+.trackCard:nth-child(2).sel{border-color:#4318ff;background:#eef2ff;box-shadow:0 0 0 3px rgba(67,24,255,.14)}
+.trackCard:nth-child(3).sel{border-color:#059669;background:#ecfdf5;box-shadow:0 0 0 3px rgba(5,150,105,.14)}
+.wkBadge{background:#eef2ff;color:#4318ff;border:1px solid #c7d2fe}
+.sandboxCard{background:linear-gradient(100deg,#eef2ff 0%,#ecfeff 100%);border:1px solid #c7d2fe;border-radius:18px}
+.pillCount{background:linear-gradient(135deg,#eef2ff,#e0f2fe);border:1px solid #c7d2fe;color:#3110d6;font-weight:700}
+
+/* Chips & Filters */
+.chip{background:#f1f5ff;color:#3b4973;border:1px solid #dde5f8;font-weight:600}
+.chip:hover{background:#e0e7ff;color:#4318ff;border-color:#c7d2fe}
+.chip.on{background:var(--hz-grad);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(67,24,255,.22)}
+
+/* ===== 知识点汇总：10 大专题各专属宝石色卡片 ===== */
+.knowOvCard{
+ position:relative;overflow:hidden;border-top:4px solid var(--d-acc,#4318ff);
+ background:linear-gradient(180deg,var(--d-tint,#f7f9ff) 0%,#ffffff 34%);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.knowOvCard:hover{transform:translateY(-3px);box-shadow:var(--hz-shadow-lg);border-color:var(--d-acc,#4318ff)}
+.knowOvCard .knowDomIdx{background:var(--d-soft,#eef2ff);color:var(--d-acc,#4318ff);border:1px solid var(--d-bd,#c7d2fe)}
+.knowOvCard .pBadge.pCore{background:var(--d-soft,#eef2ff);color:var(--d-acc,#4318ff);border-color:var(--d-bd,#c7d2fe)}
+.knowOvCard h2{color:#1b2559;font-weight:750}
+.knowOvCard .knowOvChap{background:#f8faff;border-color:#e6ecf8}
+.knowOvCard .knowOvChap:hover{background:var(--d-soft,#eef2ff);border-color:var(--d-bd,#c7d2fe);color:var(--d-acc,#4318ff)}
+.knowOvCard .knowOvChap span{background:var(--d-soft,#eef2ff);color:var(--d-acc,#4318ff)}
+.knowOvCard progress::-webkit-progress-value{background:var(--d-acc,#4318ff)}
+.knowOvCard progress::-moz-progress-bar{background:var(--d-acc,#4318ff)}
+
+.knowOvCard:nth-child(10n+1){--d-acc:#4318ff;--d-soft:#eef2ff;--d-bd:#c7d2fe;--d-tint:#f5f6ff}
+.knowOvCard:nth-child(10n+2){--d-acc:#0284c7;--d-soft:#e0f2fe;--d-bd:#bae6fd;--d-tint:#f2faff}
+.knowOvCard:nth-child(10n+3){--d-acc:#059669;--d-soft:#dcfce7;--d-bd:#a7f3d0;--d-tint:#f1fdf6}
+.knowOvCard:nth-child(10n+4){--d-acc:#d97706;--d-soft:#fef3c7;--d-bd:#fde68a;--d-tint:#fffbeb}
+.knowOvCard:nth-child(10n+5){--d-acc:#e11d48;--d-soft:#ffe4e6;--d-bd:#fecdd3;--d-tint:#fff5f6}
+.knowOvCard:nth-child(10n+6){--d-acc:#7c3aed;--d-soft:#f3e8ff;--d-bd:#ddd6fe;--d-tint:#faf5ff}
+.knowOvCard:nth-child(10n+7){--d-acc:#0d9488;--d-soft:#ccfbf1;--d-bd:#99f6e4;--d-tint:#f0fdfa}
+.knowOvCard:nth-child(10n+8){--d-acc:#ea580c;--d-soft:#ffedd5;--d-bd:#fed7aa;--d-tint:#fff7ed}
+.knowOvCard:nth-child(10n+9){--d-acc:#2563eb;--d-soft:#dbeafe;--d-bd:#bfdbfe;--d-tint:#eff6ff}
+.knowOvCard:nth-child(10n+10){--d-acc:#db2777;--d-soft:#fce7f3;--d-bd:#fbcfe8;--d-tint:#fdf2f8}
+
+.knowChapLink.sel{background:linear-gradient(90deg,#eef2ff 0%,#e0f2fe 100%);border-color:#a5b4fc;color:#3110d6}
+.knowNum{background:#eef2ff;color:#4318ff}
+.knowChapBadge{background:var(--hz-grad);color:#fff}
+.knowArtHead h1{color:#1b2559}
+.knowSec h3{color:#1b2559;border-left:4px solid #4318ff}
+.knowFormula{background:linear-gradient(135deg,#f8faff 0%,#f0f7ff 100%);border:1px solid #d7e3fc}
+.knowFormula.knowCode{background:#0b1437;border-color:#1e2d5e}
+.knowFormula.knowLatex,.knowBody .katex{color:#1b2559}
+.knowDerivCard{background:#ffffff;border:1px solid #dce6f7;border-left:3.5px solid #059669;box-shadow:0 4px 12px rgba(27,37,89,.03)}
+.knowAppCard{background:linear-gradient(180deg,#f0fdf8 0%,#ffffff 100%);border:1px solid #bbf7d0}
+.knowAppCard>b{color:#047857}
+.knowBasicsBox{background:linear-gradient(180deg,#eef2ff 0%,#f8faff 100%);border:1px solid #c7d2fe;border-left:4px solid #4318ff}
+.knowBasicsBox>strong{color:#3730a3}
+.knowExampleBox{background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%);border:1px solid #bae6fd;border-left:4px solid #0284c7}
+.knowExampleBox>strong{color:#0369a1}
+.knowProofBox{background:#faf5ff;border:1px solid #ddd6fe;border-left:4px solid #7c3aed}
+.knowProofBox summary{color:#5b21b6}
+.knowTrapBanner{background:linear-gradient(90deg,#fffbeb 0%,#fff5f5 100%);border:1px solid #fcd34d;border-left:4px solid #ea580c}
+.knowArticle strong,.knowProse strong{color:#1b2559}
+.knowNotePanel{background:#f8faff;border-color:#dbe4f7}
+
+/* ===== 项目实验室：多彩 KPI 与项目身份色 ===== */
+.labTabs button{border-radius:10px 10px 0 0;color:#5e6e8e}
+.labTabs button:hover{color:#4318ff;background:#f5f7ff}
+.labTabs button.active{color:#4318ff;background:#eef2ff}
+.labTabs button.active:after{background:var(--hz-rainbow)}
+.labAnswerBox{
+ background:linear-gradient(115deg,#eef2ff 0%,#e0f2fe 52%,#ecfdf5 100%);
+ border:1px solid #c7d2fe;border-radius:18px;box-shadow:var(--hz-shadow);
+}
+.labAnswerBox strong{color:#3110d6}
+.labKpi{border-top:3px solid #4318ff;border-radius:11px;background:#ffffff;border-color:#e2e8f5}
+.labKpi:nth-child(4n+1){border-top-color:#4318ff}.labKpi:nth-child(4n+1) b{color:#4318ff}
+.labKpi:nth-child(4n+2){border-top-color:#059669}.labKpi:nth-child(4n+2) b{color:#059669}
+.labKpi:nth-child(4n+3){border-top-color:#d97706}.labKpi:nth-child(4n+3) b{color:#d97706}
+.labKpi:nth-child(4n+4){border-top-color:#e11d48}.labKpi:nth-child(4n+4) b{color:#e11d48}
+.labIntro{background:linear-gradient(100deg,#f5f3ff 0%,#eff6ff 100%);border:1px solid #ddd6fe;border-radius:18px}
+.labProgBadge{border-color:#c7d2fe;box-shadow:0 6px 16px rgba(67,24,255,.08)}
+.labProgBadge b{color:#4318ff}
+.labPBtn{border-radius:13px;border-width:1.5px;transition:all .16s}
+.labPBtn:nth-child(1).on{border-color:#4318ff;background:#eef2ff}.labPBtn:nth-child(1).on b{color:#4318ff}
+.labPBtn:nth-child(2).on{border-color:#e11d48;background:#fff1f2}.labPBtn:nth-child(2).on b{color:#e11d48}
+.labPBtn:nth-child(3).on{border-color:#059669;background:#ecfdf5}.labPBtn:nth-child(3).on b{color:#059669}
+.labStepCard.done{background:linear-gradient(90deg,#ecfdf5 0%,#f0f9ff 100%);border-color:#a7f3d0}
+.labStepCard.done .labCheck{background:linear-gradient(135deg,#059669,#0ea5e9);border-color:transparent}
+.labCmd{background:#0b1437;color:#c7f9e5;border-radius:11px;border:1px solid #1e2d5e}
+.labBad{background:#fff1f2;border-color:#fecdd3}
+.labGood{background:#ecfdf5;border-color:#a7f3d0}
+.labColHead{background:linear-gradient(90deg,#eef2ff 0%,#f0f9ff 100%);color:#312e81}
+
+/* Drills / Library / Notes */
+.drillRow.sel{background:linear-gradient(90deg,#f3e8ff 0%,#eef2ff 100%);color:#5b21b6}
+.uploadZone{border-color:#a5b4fc;background:linear-gradient(135deg,#f5f7ff 0%,#f0f9ff 100%);border-radius:18px}
+.uploadZone.drag{border-color:#4318ff;background:#eef2ff}
+.type{background:#eef2ff;color:#4318ff;border-radius:7px;font-weight:700}
+.stageNum{background:var(--hz-grad);color:#fff;border-radius:12px;box-shadow:0 6px 14px rgba(67,24,255,.22)}
+.projMain{border-color:#a5b4fc;border-top:4px solid #4318ff;box-shadow:var(--hz-shadow)}
+#toast{background:linear-gradient(135deg,#1b2559 0%,#312e81 100%);border-radius:12px}
+dialog{border-radius:20px;box-shadow:0 24px 80px rgba(27,37,89,.28)}
+.passBanner{background:#dcfce7;color:#065f46;border-color:#a7f3d0}
+.failBanner{background:#ffe4e6;color:#9f1239;border-color:#fecdd3}
+@media(max-width:740px){.lessonHero:before{background:linear-gradient(90deg,#eef2ff 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;transform:none!important}}

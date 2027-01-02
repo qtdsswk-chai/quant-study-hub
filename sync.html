@@ -7,24 +7,31 @@
 <link rel="stylesheet" href="shared/theme.css">
 <script defer src="shared/cloud-sync.js"></script>
 <style>
-  .form-row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .form-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 13px; }
   .form-row label { font-size: 13px; font-weight: 700; color: var(--ink); }
   .form-row input, .form-row select {
-    padding: 9px 11px; border: 1px solid #cbd9d6; border-radius: 9px; font-size: 14px; background: #fff;
+    padding: 10px 13px; border: 1.5px solid #d5def2; border-radius: 11px; font-size: 14px;
+    background: #f9fbff; color: var(--ink); transition: border-color .15s, box-shadow .15s;
+  }
+  .form-row input:focus, .form-row select:focus {
+    outline: none; border-color: var(--teal); background: #fff;
+    box-shadow: 0 0 0 4px rgba(67, 24, 255, 0.11);
   }
   .warn-box {
-    background: var(--amber-soft); border: 1px solid #f2cf7e; color: #78350f;
-    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-bottom: 16px;
+    background: linear-gradient(90deg, #fffbeb, #fff1f2); border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b; color: #78350f;
+    padding: 14px 17px; border-radius: 14px; font-size: 13.5px; margin-bottom: 18px;
   }
   .ok-box {
-    background: var(--teal-soft); border: 1px solid #a8d8d1; color: var(--teal-2);
-    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-top: 12px;
+    background: var(--emerald-soft); border: 1px solid #a7f3d0; color: #065f46;
+    padding: 12px 15px; border-radius: 12px; font-size: 13.5px; margin-top: 12px;
   }
   .err-box {
-    background: var(--red-soft); border: 1px solid #f2b4b4; color: var(--red);
-    padding: 12px 15px; border-radius: 11px; font-size: 13.5px; margin-top: 12px;
+    background: var(--coral-soft); border: 1px solid #fecdd3; color: var(--coral);
+    padding: 12px 15px; border-radius: 12px; font-size: 13.5px; margin-top: 12px;
   }
-  ol.steps { padding-left: 20px; font-size: 13.5px; color: var(--muted); line-height: 1.8; }
+  .card h2 { font-size: 18.5px; color: var(--ink); }
+  ol.steps { padding-left: 20px; font-size: 13.5px; color: var(--muted); line-height: 1.88; }
 </style>
 </head>
 <body>

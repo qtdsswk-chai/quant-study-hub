@@ -149,3 +149,153 @@ pre.ansCode{background:#192422;color:#e6f2ec;padding:12px 14px;border-radius:8px
 .ansTbl th,.ansTbl td{border-bottom:1px solid #e3ece7;padding:7px 10px;text-align:left;line-height:1.7}
 .ansTbl th{background:#eff6f2;color:#1b4d3e;font-weight:650;white-space:nowrap}
 .ansTbl tr:last-child td{border-bottom:0}
+
+
+/* ===== Horizon UI Multi-Hue Visual Theme v4 (Pure CSS Layer · Preserves KaTeX & Bold Rules) ===== */
+html{
+ --ink:#1b2559;--green:#4318ff;--line:#e2e8f5;--soft:#f4f7fe;--mut:#5e6e8e;--mint:#6ee7b7;
+ background-color:#f4f7fe;
+ background-image:
+  radial-gradient(ellipse 64% 40% at 4% 0%,rgba(99,102,241,.085),transparent 62%),
+  radial-gradient(ellipse 52% 38% at 96% 2%,rgba(14,165,233,.095),transparent 60%),
+  radial-gradient(ellipse 48% 34% at 90% 94%,rgba(5,205,153,.07),transparent 62%);
+ background-attachment:fixed;
+}
+body{color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+button:hover,a:hover{color:#4318ff}
+
+/* Glassmorphic Header + Rainbow Accent */
+header{
+ background:rgba(255,255,255,.86);
+ backdrop-filter:saturate(1.5) blur(14px);
+ -webkit-backdrop-filter:saturate(1.5) blur(14px);
+ border-bottom:1px solid rgba(203,213,238,.72);
+ box-shadow:0 4px 20px rgba(27,37,89,.035);
+}
+header::after{
+ content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;
+ background:linear-gradient(90deg,#4318ff 0%,#8b5cf6 28%,#0ea5e9 56%,#05cd99 82%,#ffb547 100%);
+ opacity:.75;
+}
+.brand b{color:#1b2559;font-weight:800}
+header nav a{color:#5e6e8e;font-weight:600}
+header nav a.sel,.tabs button.sel{color:#4318ff;font-weight:750}
+header nav a.sel:after,.tabs button.sel:after{
+ background:linear-gradient(90deg,#4318ff 0%,#8b5cf6 45%,#0ea5e9 100%);
+}
+.guide{background:#f5f7ff;border-color:#d5def2;color:#2e3a6e;border-radius:10px;font-weight:600}
+.studyLink{
+ background:linear-gradient(135deg,#eef2ff 0%,#e0f2fe 100%);
+ border-color:#c7d2fe;color:#3730a3;border-radius:999px;font-weight:650;
+}
+.studyLink:hover{background:linear-gradient(135deg,#e0e7ff 0%,#bae6fd 100%);color:#3110d6}
+
+/* Sidebar */
+aside{background:rgba(255,255,255,.94);border-right:1px solid var(--line);box-shadow:4px 0 18px rgba(27,37,89,.025)}
+.progress-title strong{color:#1b2559}
+.progress-title span b{color:#4318ff}
+.bar{background:#e8eefc;height:6px}
+.bar i{background:linear-gradient(90deg,#4318ff 0%,#0ea5e9 55%,#05cd99 100%)}
+.find{border-color:#d5def2;border-radius:10px}
+.find:focus-within{border-color:#4318ff;box-shadow:0 0 0 3px rgba(67,24,255,.10)}
+.filters button{border-radius:999px;color:#4f5f85;font-weight:550;background:#f5f7ff;border:1px solid #e5ebf8}
+.filters button:hover{background:#e0e7ff;color:#4318ff}
+.filters .selected{background:linear-gradient(135deg,#4318ff,#7c3aed);color:#fff;border-color:transparent;font-weight:650}
+.ghead>span{color:#4318ff}
+.ghead b{color:#1b2559}
+.qrow{border-radius:9px;color:#3b4973}
+.qrow:hover,.ghead:hover{background:#f1f5ff}
+.qrow.current{background:linear-gradient(90deg,#eef2ff 0%,#e0f2fe 100%);color:#3110d6;font-weight:700}
+.qrow.current small{color:#4318ff}
+.current .dot{border-color:#4318ff}
+.current .dot:empty:after{background:#4318ff}
+.dot.ok{background:#059669;border-color:#059669}
+.dot.bad{color:#e11d48;border-color:#fb7185}
+
+/* Elevated White Rounded Cards */
+.card{
+ border:1px solid rgba(203,213,238,.66);border-radius:18px;
+ box-shadow:0 12px 32px rgba(67,24,255,.045),0 4px 12px rgba(27,37,89,.035);
+}
+
+/* Jewel-Tone Pills & Source Badges */
+.pill{background:#dcfce7;color:#047857;border:1px solid #a7f3d0;border-radius:999px;font-weight:650}
+.pill.amber{background:#fef3c7;color:#b45309;border-color:#fde68a}
+.pill.red{background:#ffe4e6;color:#be123c;border-color:#fecdd3}
+.label{background:#eef2ff;color:#3730a3;border-radius:999px;font-weight:600}
+.firm{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe}
+.chip{background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;font-weight:600}
+.chip:hover{background:#e0e7ff}
+.gbBadge,.gbMini{background:#dcfce7;color:#047857;border-color:#86efac}
+.gbStat{background:#ecfdf5;border-color:#a7f3d0;color:#047857;border-radius:9px}
+.gbMeta{background:#ecfdf5;border-color:#a7f3d0;color:#047857;border-radius:9px}
+.qreBadge,.qreMini{background:#eef2ff;color:#4318ff;border-color:#c7d2fe}
+.qreMeta{background:#eef2ff;border-color:#c7d2fe;color:#3730a3;border-radius:9px}
+
+/* Reading Panes (Calm White + Rich Navy Ink, KaTeX 2.18 untouched) */
+.promptBox{background:linear-gradient(100deg,#eef2ff 0%,#f0f9ff 100%);border-left:4px solid #4318ff;border-radius:12px}
+.promptBox>strong{color:#4318ff}
+.manualAns{background:linear-gradient(180deg,#f0fdf8 0%,#ffffff 100%);border:1px solid #bbf7d0;border-radius:14px}
+.manualAns>strong{color:#047857}
+.mathBlock,#answer .equation{background:linear-gradient(135deg,#f8faff 0%,#f0f7ff 100%);border:1px solid #d7e3fc;border-radius:11px}
+.mathProse{color:#1e2b58}
+.mathProse code{background:#eef2ff;color:#3730a3;border:1px solid #e0e7ff}
+.ansH{color:#1b2559;border-left:3.5px solid #4318ff}
+.ansTblWrap{border-color:#d7e3fc;border-radius:10px}
+.ansTbl th{background:linear-gradient(90deg,#eef2ff,#f0f9ff);color:#312e81}
+.follow{background:linear-gradient(100deg,#f5f3ff 0%,#eef2ff 100%);border:1px solid #ddd6fe;border-radius:12px}
+.progressiveHints{background:#f5f7ff;border-color:#d7e3fc;border-radius:12px}
+.hintItem{border-left-color:#4318ff}
+.dueBadge{background:linear-gradient(90deg,#eef2ff,#e0f2fe);color:#3110d6;border:1px solid #c7d2fe;font-weight:600}
+.cost{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+
+/* Buttons */
+.primary{
+ background:linear-gradient(135deg,#4318ff 0%,#6d28d9 52%,#0ea5e9 100%);
+ border-radius:10px;font-weight:650;box-shadow:0 6px 16px rgba(67,24,255,.22);
+}
+.primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,#4318ff 0%,#6d28d9 52%,#0ea5e9 100%)}
+.sub{border-color:#d5def2;color:#273469;border-radius:10px;font-weight:600}
+.sub:hover{background:#f5f7ff;border-color:#a5b4fc;color:#4318ff}
+
+/* Midnight Space Navy Code IDE */
+.edit{background:#0b1437;border-color:#1b2559;color:#e8eeff}
+.editTop{background:#111c44;border-bottom:1px solid #1e2d5e}
+.seg{background:#1a2757}
+.seg button{color:#b6c6f5}
+.seg button.on{background:linear-gradient(135deg,#05cd99,#059669);color:#042f2e;font-weight:750}
+.runbar{background:#111c44;border-top:1px solid #1e2d5e}
+.runBarInfo{background:#0e173b;border-top:1px solid #1e2d5e;color:#9eb2e8}
+.runBtn{background:#1e2d5e;border-color:#354a90;color:#e8eeff;border-radius:9px}
+.runBtn:hover{background:#2a3e80}
+.submitBtn{background:linear-gradient(135deg,#05cd99,#10b981);color:#042f2e;border-radius:9px;font-weight:750;box-shadow:0 6px 14px rgba(5,205,153,.26)}
+.submitBtn:hover{filter:brightness(1.06);color:#022c22}
+#editor.ace_editor,#editor .ace_gutter{background:#0b1437;color:#e8eeff}
+#editor .ace_gutter{color:#64749b}
+#editor .ace_marker-layer .ace_active-line,#editor .ace_gutter-active-line{background:#13204f}
+#editor .ace_keyword,#editor .ace_storage{color:#c4b5fd}
+#editor .ace_support.ace_function,#editor .ace_entity.ace_name.ace_function{color:#38bdf8}
+#editor .ace_string{color:#6ee7b7}
+#editor .ace_comment{color:#7c8fb5}
+pre.ansCode{background:#0b1437;border:1px solid #1e2d5e;color:#d6e4ff;border-radius:10px}
+#tests button.on{background:#eef2ff;color:#4318ff;border-color:#c7d2fe}
+
+/* Mock Interview & Docs */
+.mockClock{
+ background:linear-gradient(135deg,#4318ff,#7c3aed);color:#fff;border:0;
+ box-shadow:0 10px 24px rgba(67,24,255,.24);border-radius:14px;
+}
+.mockSummary{background:linear-gradient(100deg,#eef2ff 0%,#e0f2fe 55%,#ecfdf5 100%);border:1px solid #c7d2fe;border-radius:14px}
+.mockSummary b{color:#3110d6}
+.mockCard{border-radius:16px;border-color:#dce4f5;border-top:3.5px solid #4318ff}
+.mockCard:nth-child(2n){border-top-color:#0284c7}
+.mockCard:nth-child(3n){border-top-color:#059669}
+.uploadZone{border-color:#a5b4fc;background:linear-gradient(135deg,#f5f7ff 0%,#f0f9ff 100%);border-radius:14px}
+.typeTag{background:#eef2ff;color:#4318ff;font-weight:700}
+.reviewSide .chosen{background:linear-gradient(90deg,#eef2ff,#e0f2fe);color:#3110d6;font-weight:700}
+#toast{background:linear-gradient(135deg,#1b2559 0%,#312e81 100%);border-radius:12px}
+dialog{border-radius:20px;box-shadow:0 24px 80px rgba(27,37,89,.28)}
+.numbers{background-color:#f5f7ff;background-image:radial-gradient(#4318ff1a .85px,transparent .9px);border-color:#dce4f8}
+.cells .picked b{background:linear-gradient(135deg,#4318ff,#7c3aed);border-color:#4318ff;box-shadow:0 3px 0 #2f0fd1}
+.math{color:#3730a3;border-top-color:#d7e3fc}
