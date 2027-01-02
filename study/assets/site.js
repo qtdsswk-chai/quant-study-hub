@@ -200,13 +200,14 @@ const tabs=[
  ['notes','notes','我的笔记']
 ];
 const storageKey='rixu.course.v1';
-const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false,knowDone:[],knowNotes:{}});
+const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false,knowDone:[],knowNotes:{},labDone:[],labReports:{}});
 let store=defaultStore();
 try{const raw=JSON.parse(localStorage.getItem(storageKey)||'null');if(raw)store=Object.assign(defaultStore(),raw)}catch{}
 let C,day,lesson,part,view,mode,cell,editor,currentKey,initial,weekOpen,toastTimer,review=false,busy=false,outputs={},refId=0,libraryTab=0,docsKey,runJob=-1;
 let drillId='d1',drillEditor=null,drillKey=null,drillInitial='',drillOut={};
 let libItems=[],libGroupFilter='ALL',libExtFilter='ALL',libQuery='',showSimInline=false,nbState=null;
 let knowCat='ALL',knowItem='',knowQuery='';
+let labTab='run',labProj='A',labRepProj='A';
 
 function notify(s){const box=$('#toast');box.innerText=s;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3000)}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(store));window.QuantSync?.touchLocal()}catch{notify('保存空间不足，请先在“我的笔记”或“云端同步”导出备份。')}}
@@ -782,8 +783,347 @@ function previewButton(path,work=false,title=''){
 }
 const templates=['统计研二一页简历与投递启动包.md','3-4周/模拟记录与复盘.md','5-6周/复现实验记录.md','7-8周/研究记录与报告模板.md','7-8周/实习简历与面试.md','Github项目/个人复现记录.md','Github项目/复现工作流SOP与新实验向导.md'];
 
-/* ===== 项目实验室：全量 9 大脚本一键运行 + 内嵌模拟交易台 + 一键新建实验沙盒 ===== */
+/* ===== 项目实验室：复现工作台 + Step 0–6 复现清单 + 真实结果解读 + 报告撰写工坊 ===== */
+const LAB_STEPS={
+ A:[
+  {id:'A0',tag:'Step 0 · 锁定环境',title:'先跑 SHA-256 校验，再建独立实验沙盒',time:'5 分钟',desc:'不要直接改动 <code>Github项目/A-组合优化/PyPortfolioOpt/</code> 或覆盖 <code>结果/</code> 目录！先点「运行校验.py」确认上游提交 <code>a6638d2</code>（1.6.0）未被污染，再新建个人实验目录。',cmd:'cd "$HOME/Desktop/量化/量化入门实战/Github项目"\n/opt/anaconda3/bin/python3 -B 校验.py\n/opt/anaconda3/bin/python3 -B 新建个人实验.py --project A --name lw_roll_test',file:'Github项目/校验.py'},
+  {id:'A1',tag:'Step 1 · 预注册假设',title:'运行前写死问题、指标、对照与失败条件',time:'10 分钟',desc:'防止看图编故事（HARKing）。示例：假设「252 天滚动窗口下，Ledoit-Wolf 收缩最小方差比样本最小方差条件数更低、有效持股数更多、样本外波动更小」；基准为同日买入等权 <code>1/N</code>；若扣费后 LW 夏普与回撤劣于等权，则如实报告样本不支持优化器胜出。',cmd:'',file:'Github项目/个人复现记录.md'},
+  {id:'A2',tag:'Step 2 · 读懂输入与基线',title:'精读 复现组合.py 四个函数与数据缺失检查',time:'30 分钟',desc:'重点读 <code>prices()</code>（断言日期递增唯一、价格非负）、<code>original()</code>（README 最大夏普 + 贪心整股分配）、<code>fit()</code>（等权 / 样本最小方差 / LW 收缩 / 最大夏普）和 <code>holdout()</code>（共同日期 <code>896</code> 行按 <code>2017-01-01</code> 切分 <code>576/320</code>）。注意：<code>FB</code> 最早只有 <code>2012-05-18</code>、<code>BABA</code> 为 <code>2014-09-19</code>（存在 6,230 个空值）。',cmd:'/opt/anaconda3/bin/python3 -B A-组合优化/复现组合.py',file:'Github项目/A-组合优化/复现组合.py'},
+  {id:'A3',tag:'Step 3 · 关闭黑箱手算',title:'用纸笔或 5 行 Python 复核余款 17.46 与 AMZN=0 股',time:'25 分钟',desc:'打开 <code>原例配置.csv</code>：核对 <code>MA</code>（权重 32.87% × 19 股 × 172.36 = 3,274.84 美元）、总买入 <code>9,982.54</code> 美元 + 余款 <code>17.46</code> 美元 = <code>10,000.00</code> 美元。解释为何 <code>AMZN</code> 理论权重 <code>3.53%</code>（约 352.5 美元）却买了 <code>0</code> 股——单股股价 <code>1,427.05</code> 美元超过整股预算！',cmd:'',file:'Github项目/A-组合优化/结果/原例配置.csv'},
+  {id:'A4',tag:'Step 4 · 未来泄漏审计',title:'扰动末日价格 ×1.1，断言训练权重纹丝不动',time:'20 分钟',desc:'在 Python 中复制 <code>p</code>，将最后一天某只股票价格乘以 <code>1.1</code>，再跑 <code>holdout()</code> 断言训练权重 <code>w</code> 完全相等（<code>校验.py</code> 第 30–31 行已写此测试）。同时指出 20 股池仍含事后选股幸存者偏差（如保留 <code>SHLD</code>/<code>GE</code> 等但整体偏向生存下来的美股大盘）。',cmd:'',file:'Github项目/A-组合优化/结果/资产检查.csv'},
+  {id:'A5',tag:'Step 5 · 单变量消融实验',title:'改变切分日与运行进阶滚动再平衡脚本',time:'45 分钟',desc:'一次只改一个变量：① 改 <code>--cut 2017-07-01</code> 看训练/评价是否变成 <code>701 / 195</code> 行；② 运行 <code>进阶扩展_滚动再平衡与成本敏感性.py</code>，对比静态切分 vs 滚动再平衡、<code>0/10/20 bp</code> 扣费以及协方差条件数与收缩强度 <code>δ</code>。',cmd:'/opt/anaconda3/bin/python3 -B A-组合优化/复现组合.py --cut 2017-07-01 --out 个人实验/A_七月\n/opt/anaconda3/bin/python3 -B A-组合优化/进阶扩展_滚动再平衡与成本敏感性.py',file:'Github项目/A-组合优化/进阶扩展_滚动再平衡与成本敏感性.py'},
+  {id:'A6',tag:'Step 6 · 报告与简历落盘',title:'在「报告撰写工坊」完成一页报告与 STAR 子弹点',time:'30 分钟',desc:'切到上方「报告撰写工坊 → 项目 A」，填入你亲手跑出的滚动再平衡、条件数与换手数据，保留「两个最小方差均跑输等权」的不利结果，导出 <code>.md</code> 报告并提炼 2–3 条可复算简历子弹点。',cmd:'',file:'Github项目/A-组合优化/结果/后段比较.csv'}
+ ],
+ B:[
+  {id:'B0',tag:'Step 0 · 锁定环境',title:'校验 B 仓库提交 632daae 与 13 项上游测试状态',time:'5 分钟',desc:'确认 <code>pairs-trading-research</code>（6 只印度股票，<code>2024-04-01</code> 至 <code>2026-03-30</code>，各 495 条收盘记录）未污染。记住：跑通上游测试 ≠ 没有金融与统计漏洞！',cmd:'cd "$HOME/Desktop/量化/量化入门实战/Github项目"\n/opt/anaconda3/bin/python3 -B 校验.py',file:'Github项目/来源与校验.md'},
+  {id:'B1',tag:'Step 1 · 预注册审计目标',title:'先写出你要核查的 3 个统计/工程假设',time:'10 分钟',desc:'明确审计主线：① 原版手续费基数是否正确？② 静态对冲斜率 <code>β</code> 是否含未来价格信息？③ 含未平仓浮盈亏、且只有个位数成交时，结论是否稳健？',cmd:'',file:'Github项目/个人复现记录.md'},
+  {id:'B2',tag:'Step 2 · 读懂源码定位 Bug',title:'打开原版 backtest.py / pipeline.py 与 复现配对.py',time:'35 分钟',desc:'对照 <code>复现配对.py</code> 的 <code>audit()</code> 与 <code>split_test()</code>，重点看原版费用为何写成 <code>rate * (|entry_spread| + |exit_spread|)</code>（漏了多空两条腿实际名义金额 <code>y + |β|x</code>），以及 <code>pipeline.py</code> 为何用整个测试区间去拟合静态 <code>β</code>。',cmd:'/opt/anaconda3/bin/python3 -B B-配对交易/复现配对.py',file:'Github项目/B-配对交易/复现配对.py'},
+  {id:'B3',tag:'Step 3 · 手算第一笔交易',title:'复核 HDFC_ICICI 首笔价差费用 0.0854 vs 双腿 3.5331 卢比',time:'25 分钟',desc:'打开 <code>原版逐笔核算.csv</code> 第 1 行（<code>2024-11-11</code> 开仓、<code>2024-11-13</code> 平仓）：毛损益 <code>31.29</code> 卢比，价差计费仅 <code>0.0854</code>（净 <code>31.20</code>），真实双腿成交额 <code>1793.37 + 1739.71</code>，按每腿 10 bp 收 <code>3.5331</code> 卢比（差 41 倍！净 <code>27.76</code>）。',cmd:'',file:'Github项目/B-配对交易/结果/原版逐笔核算.csv'},
+  {id:'B4',tag:'Step 4 · 样本外与未平仓审计',title:'核查全样本 ADF vs 前段协整 p 值与期末浮亏',time:'30 分钟',desc:'对照 <code>原版与费用对照.csv</code> 与 <code>前估后验.csv</code>：注意 <code>HDFC_ICICI</code> 前段 <code>248</code> 日协整 <code>p=0.00546</code>（<code>β=0.6319</code>），后段 4 笔已平仓赚 <code>+37.21</code> 卢比，但加上期末 1 笔未平仓浮亏后反转为 <strong>−41.99 卢比</strong>！且 <code>AXIS_KOTAK</code> 前段斜率甚至为负 <code>−1.3843</code>。',cmd:'',file:'Github项目/B-配对交易/结果/前估后验.csv'},
+  {id:'B5',tag:'Step 5 · 费率翻倍与滚动 β 扩展',title:'跑 --rate 0.002 与进阶滚动 120 日斜率审计',time:'45 分钟',desc:'① 将费率翻倍至 20 bp，确认 4 笔平仓日期完全不变，且 <code>HDFC_ICICI</code> 含浮盈亏从 <code>−41.99</code> 降至 <code>−58.82</code> 卢比；② 运行 <code>进阶扩展_滚动斜率与资金收益率审计.py</code>，将绝对卢比损益归一为可跨配对比较的「双腿名义收益率」。',cmd:'/opt/anaconda3/bin/python3 -B B-配对交易/复现配对.py --rate 0.002 --out 个人实验/B_20bp\n/opt/anaconda3/bin/python3 -B B-配对交易/进阶扩展_滚动斜率与资金收益率审计.py',file:'Github项目/B-配对交易/进阶扩展_滚动斜率与资金收益率审计.py'},
+  {id:'B6',tag:'Step 6 · 报告与 90 秒答辩',title:'把“抓出开源代码 3 大硬伤”写成审计报告',time:'30 分钟',desc:'面试官非常喜欢听到你发现真实开源仓库的缺陷！在「报告撰写工坊 → 项目 B」记录双腿费用偏差倍数（54x / 57.5x）、前视泄漏与小样本功效警告。',cmd:'',file:'Github项目/B-配对交易/结果/后段盯市.png'}
+ ],
+ C:[
+  {id:'C0',tag:'Step 0 · 明确边界',title:'确认项目 C 复用本地 20 股且标明小截面局限',time:'5 分钟',desc:'项目 C 100% 离线只读复用 A 的 20 只美股收盘价，补足国内私募最常考的「截面因子闭环」。写报告时务必注明：20 股固定池仅用于验证工程与统计流程，不可外推至 A 股 5000 股实盘。',cmd:'',file:'Github项目/C-截面因子入门/README.md'},
+  {id:'C1',tag:'Step 1 · 运行因子闭环',title:'跑通 MOM_60 / LOW_VOL_20 / REV_5 / COMP_EQ',time:'15 分钟',desc:'点击「复现工作台 → C → 运行基线实验」，或在终端执行脚本，生成截面预处理（MAD 去极值 + Z-score）、逐日 Rank IC / ICIR、四分位分层扣费收益与换手率表。',cmd:'/opt/anaconda3/bin/python3 -B C-截面因子入门/截面因子与RankIC实战.py',file:'Github项目/C-截面因子入门/截面因子与RankIC实战.py'},
+  {id:'C2',tag:'Step 2 · 截面单日手算核验',title:'随机挑 1 天复算 MAD 去极值 → Z-score → Spearman IC',time:'25 分钟',desc:'取某交易日 20 只股票的 <code>MOM_60</code> 与下一期收益，核对边界 <code>median ± 3 × 1.4826 × MAD</code>、标准化均值 0/标准差 1，并与 <code>scipy.stats.spearmanr</code> 对比误差 &lt; 1e-10。',cmd:'',file:'Github项目/C-截面因子入门/README.md'},
+  {id:'C3',tag:'Step 3 · 负控制反例验证',title:'检查前视泄漏（IC 暴涨）与代码错配（IC 归零）',time:'20 分钟',desc:'重点查看输出中的两个负控制：① 把未来收益错移 1 天（偷看当天涨跌）看 Rank IC 如何异常飙升；② 随机打乱股票代码对齐顺序看 IC 如何崩塌归零。再解释为何多日重叠收益窗口会导致普通 t-stat 虚高（需要 Newey-West HAC 修正）。',cmd:'',file:'Github项目/C-截面因子入门/截面因子与RankIC实战.py'},
+  {id:'C4',tag:'Step 4 · 落盘因子报告',title:'整理四分位扣费前后净值与换手分析报告',time:'25 分钟',desc:'在「报告撰写工坊 → 项目 C」填入实际 Rank IC、ICIR、多空扣费净收益与负控制对比数字，并说明若迁移到 A 股中证 500 需补齐哪些步骤（PIT 财报、行业/市值中性化、T+1 与涨跌停过滤）。',cmd:'',file:'Github项目/C-截面因子入门/README.md'}
+ ]
+};
+
+const LAB_REPORT_TEMPLATES={
+ A:`# 项目 A 研究报告：PyPortfolioOpt 协方差收缩与样本外组合优化
+
+- **作者 / 日期**：[姓名] ｜ 2027-01-[XX]
+- **上游仓库与提交**：\`PyPortfolio/PyPortfolioOpt\` v1.6.0（commit \`a6638d2\`，MIT）
+- **复现环境**：Python 3.14.6 / numpy 2.4.6 / pandas 3.0.3 / cvxpy 1.8.2（离线 wheel 已做 SHA-256 校验）
+- **代码来源边界**：上游提供 \`EfficientFrontier\` / \`CovarianceShrinkage\` / \`DiscreteAllocation\`；课程脚本 \`复现组合.py\` 完成切分与基线核算；本人完成 [填写：手算核验 / 滚动再平衡 / 成本敏感性 / 断言测试]。
+
+## 1. 摘要与核心结论（先写结论！）
+本报告复现了 PyPortfolioOpt README 基线并在 20 只美股共同交易日（\`896\` 行，按 \`2017-01-01\` 切分训练 \`576\` 行 / 评价 \`320\` 行）上对比了四种权重方案。结果显示：
+- **核心发现**：Ledoit-Wolf 收缩最小方差将初始最大权重从 \`41.16%\` 压低至 \`32.40%\`（有效持股数 \`4.27 → 5.69\`），样本外年化波动由 \`11.93%\` 降至 \`11.61%\`，累计收益从 \`5.28%\` 升至 \`6.73%\`。
+- **不利结果（诚实保留！）**：在 \`2017-01-03 ~ 2018-04-11\` 上涨区间内，两种最小方差组合均显著跑输等权 \`1/N\`（\`+16.28%\`，最大回撤 \`−10.47%\`）；虽然最大夏普录得 \`+35.07%\`，但有效持股数仅 \`3.34\`（重仓 \`AMZN 41.54%\`），属单段牛市极值，不可外推。
+
+## 2. 数据口径与预注册假设
+- **数据来源**：\`tests/resources/stock_prices.csv\`（\`1989-12-29 ~ 2018-04-11\`，\`7,126 × 20\`；共同无缺失日 \`896\` 行：\`2014-09-19 ~ 2018-04-11\`）。
+- **缺失与幸存者偏差**：\`BABA\` 缺 \`6,230\` 行、\`FB\` 缺 \`5,643\` 行；股票池为事后固定的 20 只美股（存在幸存者偏差与小截面问题）。
+- **运行前预注册假设**：H1 收缩最小方差样本外波动率低于样本最小方差；H2 条件数与换手率低于样本协方差。失败条件：若扣 10 bp 成本后收缩无优势，明确报告不支持。
+
+## 3. 基线复现与独立手算核验
+- **README 基线（\$10,000 整股预算）**：模型内年化收益 \`29.9%\`、波动 \`21.8%\`、夏普 \`1.38\`；买入总金额 \`9,982.54\` 美元，剩余现金 **\`17.46\` 美元**。
+- **手算发现**：\`MA\` 分配 19 股（\`3,274.84\` 美元）；\`AMZN\` 理论权重 \`3.53%\` 却仅买 **\`0\` 股**（单股价 \`1,427.05\` 美元超出预算）。
+- **前视泄漏断言**：将末日价格扰动 \`×1.1\` 后重新拟合，训练期权重 \`w\` 与基线 \`np.allclose\` 完全一致。
+
+## 4. 样本外基线结果表（固定股数，未扣成本）
+| 组合 | 累计收益 | 年化波动 | 最深回撤 | 初始最大权重 | 有效持股数 |
+| --- | --- | --- | --- | --- | --- |
+| 等权 1/N | 16.28% | 14.11% | -10.47% | 5.00% | 20.00 |
+| 样本最小方差 | 5.28% | 11.93% | -12.48% | 41.16% | 4.27 |
+| 收缩最小方差 (LW) | 6.73% | 11.61% | -12.90% | 32.40% | 5.69 |
+| 最大夏普 | 35.07% | 17.08% | -11.87% | 41.54% | 3.34 |
+
+## 5. 单变量扩展实验（填写你的运行输出！）
+- 运行脚本：\`A-组合优化/进阶扩展_滚动再平衡与成本敏感性.py\`
+- 静态切分 vs 滚动再平衡（\`cut=2017-07-01\` 为 \`701 / 195\` 行）：[填入你得到的累计收益 / 年化波动 / 最大回撤 / 条件数 / 收缩强度 δ]
+- 成本敏感性（0 / 10 / 20 bp）：[填入换手率与扣费后净收益变化]
+
+## 6. 局限性与下一步改进
+- 未包含退市股与动态指数成分股；固定股数导致权重漂移；单段样本时间太短，夏普置信区间宽（Lo 2002 下 1.27 年需极高夏普才能 \`t > 2\`）。
+- 下一步：迁移至 A 股沪深 300 成分股历史快照，加入行业/换手约束、Ledoit-Wolf vs HRP 对比与分块 Bootstrap 显著性区间。
+
+## 7. 简历 STAR 子弹点 & 90 秒口述稿
+- **简历版**：基于 \`PyPortfolioOpt\`（v1.6.0）复现 20 股组合优化并完成 \`576/320\` 日样本外审计与末日扰动防泄漏验证；Ledoit-Wolf 收缩将最大权重从 \`41.16%\` 降至 \`32.40%\`、有效持股 \`4.27→5.69\`、波动 \`11.93%→11.61%\`（收益 \`+6.73%\`），但如实披露两种最小方差均跑输等权 \`+16.28%\`，并补充滚动再平衡与 0/10/20 bp 成本敏感性分析。
+- **90 秒口述重点**：先讲统计动机（样本协方差条件数放大估计误差）→ 再讲 LW 收缩改善集中度 → 主动讲不利结果与幸存者偏差。
+`,
+ B:`# 项目 B 统计审计报告：pairs-trading-research 配对交易复现与漏洞剖析
+
+- **作者 / 日期**：[姓名] ｜ 2027-01-[XX]
+- **上游仓库与提交**：\`Chaitanya2540/pairs-trading-research\`（commit \`632daae\`，MIT）
+- **数据样本**：6 只印度股票（\`HDFC/ICICI\`、\`INFY/TCS\`、\`AXIS/KOTAK\`），\`2024-04-01 ~ 2026-03-30\`（各 495 条收盘价）
+- **代码来源边界**：上游提供 \`run_pipeline\`（13 项测试全过）；本人审计并重构费用模型、前估后验切分与滚动斜率脚本。
+
+## 1. 摘要与核心审计结论
+尽管上游 13 项单元测试全部通过，独立复算与样本外审计仍定位出 **3 个严重影响结论可信度的缺陷**：
+1. **手续费低估最高达 57.5 倍**：原代码按 \`|spread|\` 计费（\`0.41\` 卢比），漏算多空双腿真实名义成交额（\`22.03\` 卢比），导致净损益虚高。
+2. **静态斜率前视泄漏**：\`pipeline.py\` 使用检验窗口全部价格拟合对冲比率 \`β\`（如 \`0.7171\`），且原 notebook 用全 495 天 \`β=0.7097\` 再截断做 ADF。
+3. **极小样本与未平仓浮亏反转**：严格前段拟合（\`248\` 日）后，后段 \`247\` 日每对仅 **4 笔平仓**；\`HDFC_ICICI\` 已平仓净赚 \`+37.21\` 卢比，纳入期末未平仓浮亏后立即反转为 **\`−41.99\` 卢比**。
+
+## 2. 上游基线 vs 双腿真实费用对照表（每腿 10 bp，单位：卢比）
+| 配对 | 截至日 | 样本数 | 静态 β | 已平仓 | 原版价差费 | 双腿真实费 | 低估倍数 | 原版净损益 | 双腿净损益 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HDFC_ICICI | 2026-01-30 | 456 | 0.7171 | 6 | 0.41 | 22.03 | 54.0x | 93.19 | 71.57 |
+| HDFC_ICICI | 2026-03-30 | 495 | 0.7097 | 7 | 0.45 | 25.64 | 57.5x | 86.89 | 61.70 |
+| INFY_TCS | 2026-01-30 | 456 | 0.2811 | 4 | 5.05 | 20.84 | 4.1x | -307.67 | -323.46 |
+| AXIS_KOTAK | 2026-01-30 | 456 | 0.6471 | 4 | 7.00 | 11.22 | 1.6x | -92.36 | -96.58 |
+
+## 3. 首笔交易手工复算证据
+- 交易：\`HDFC_ICICI\`（\`2024-11-11 ~ 2024-11-13\`，\`short_spread\`，2 天）。
+- 毛损益：\`31.29\` 卢比；原版价差费用：\`0.0854\` 卢比（净 \`31.20\`）；真实双腿成交额 \`1793.37 + 1739.71 = 3533.08\` 卢比，按 0.1% 收费 = **\`3.5331\` 卢比**（真实净 \`27.76\`，单笔费用被低估 41 倍）。
+
+## 4. 严格隔离前估后验结果（训练 248 日 → 后段 247 日，每腿 10 bp）
+| 配对 | 训练 β | 训练协整 p | 已平仓 | 双腿已平仓净额 | 期末仓位 | 含未平仓浮盈亏 |
+| --- | --- | --- | --- | --- | --- | --- |
+| HDFC_ICICI | 0.6319 | 0.00546 | 4 | +37.21 | 1（未平） | -41.99 |
+| INFY_TCS | 0.4997 | 0.72532 | 4 | +49.22 | 0 | +49.22 |
+| AXIS_KOTAK | -1.3843 | 0.49221 | 4 | -148.25 | 1（未平） | -253.52 |
+
+> **统计警示**：\`AXIS_KOTAK\` 出现**负斜率**（说明两腿同向而非对冲），且 \`INFY_TCS\` 训练协整 \`p=0.725\` 未通过却在后段小样本赚钱——这正说明 4 笔成交根本无法做可信 \`t\` 检验，也证明**“两个截止日”不是两个独立样本**。
+
+## 5. 单变量扩展实验（填写你的运行输出！）
+- 费率翻倍对照（\`--rate 0.002\`）：确认 4 笔平仓日期不变；\`HDFC_ICICI\` 含浮盈亏从 \`−41.99\` 变为 \`−58.82\` 卢比。
+- 滚动 120 日斜率 & 双腿名义收益率归一：[填入运行 \`进阶扩展_滚动斜率与资金收益率审计.py\` 的结果表与发现]
+
+## 6. 局限性与改进方向
+- 未建模融券费率、冲击成本、股息与停牌；价格为单一印度仓库静态快照。
+- 下一步：改用 Engle-Granger / Kalman 滤波动态对冲比率，增加止损与协整破位强平规则，并扩展到更多行业内高流动配对以提升成交样本量。
+
+## 7. 简历 STAR 子弹点 & 90 秒口述稿
+- **简历版**：独立复现并审计开源配对交易项目 \`pairs-trading-research\`（6 股 495 日），定位并量化 3 项硬伤：① 费用按 \`|spread|\` 而非双腿名义金额计费导致 \`HDFC_ICICI\` 费用低估 **54.0x–57.5x**（净利 \`93.19→71.57\` 卢比）；② 静态 \`β\` 存在全样本前视泄漏；③ 隔离前段后仅 4 笔平仓且含未平仓浮亏致 \`+37.21\` 卢比反转为 \`−41.99\` 卢比，并进一步完成 20 bp 压力测试与双腿名义收益率归一化。
+`,
+ C:`# 项目 C 研究报告：20 股离线截面因子与 Rank IC 闭环验证
+
+- **作者 / 日期**：[姓名] ｜ 2027-01-[XX]
+- **数据来源**：只读复用 \`A-组合优化/PyPortfolioOpt/tests/resources/stock_prices.csv\`（20 只美股，\`896\` 个共同交易日）
+- **定位声明**：零账号离线验证国内量化私募高频考察的**截面因子研究与负控制测试流程**；明确不可夸大为 A 股全市场实盘 Alpha。
+
+## 1. 摘要与核心结论
+本实验构建 3 个经典量价因子（\`MOM_60\`、\`LOW_VOL_20\`、\`REV_5\`）及等权合成因子 \`COMP_EQ\`，完成 MAD 去极值、截面 Z-score 标准化、严格 \`t→t+1\` 收益对齐、四分位分层回测与两项负控制反例：
+- **主结论**：[填入实测最佳/最差因子的 Rank IC、ICIR、扣费后多空收益与换手率]
+- **负控制结论**：前视错移 1 天导致 IC [填入失真暴涨数值]；股票代码打乱错配导致 IC [填入趋近于 0 的数值]。
+
+## 2. 因子定义与防前视对齐
+- \`MOM_60\`：过去 60 日累计收益率（仅使用 \`t\` 日及以前收盘价）。
+- \`LOW_VOL_20\`：过去 20 日日收益标准差取负（低波动溢价假设）。
+- \`REV_5\`：过去 5 日收益率取负（短期反转假设）。
+- 预处理：每日截面上执行 \`MAD = median(|x - median(x)|)\`，截断至 \`median ± 3×1.4826×MAD\`，再做截面 Z-score。
+- 目标收益：严格匹配 \`t+1\` 至 \`t+1+horizon\` 未来收益（若 \`horizon > 1\` 需标注重叠窗口造成普通 \`t-stat\` 虚高，应采用 Newey-West HAC 修正）。
+
+## 3. 因子汇总与负控制对照表（运行后粘贴真实 CSV 输出！）
+| 因子 / 对照 | Rank IC 均值 | IC 标准差 | ICIR | IC>0 胜率 | 分层多空（扣费前/后） | 换手率 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MOM_60 | [填] | [填] | [填] | [填] | [填] | [填] |
+| LOW_VOL_20 | [填] | [填] | [填] | [填] | [填] | [填] |
+| REV_5 | [填] | [填] | [填] | [填] | [填] | [填] |
+| COMP_EQ | [填] | [填] | [填] | [填] | [填] | [填] |
+| 负控制1：前视泄漏 | [填] | [填] | [填] | [填] | — | — |
+| 负控制2：代码错配 | [填] | [填] | [填] | [填] | — | — |
+
+## 4. 独立手算核验
+- 随机抽取 1 个交易日（如 [YYYY-MM-DD]），手算 20 股中位数、MAD 截断上下界、Z-score 与 Spearman 秩相关，与脚本输出核对误差 \`< 1e-10\`。
+
+## 5. 局限性与迁移到 A 股实盘清单
+- **当前局限**：截面仅 20 股（横截面 noise 大、四分位每组仅 5 股）、固定事后池含幸存者偏差、未做行业/市值中性化。
+- **迁移 A 股必须补齐**：① PIT 双时间戳财报（\`ann_date\`）；② 行业哑变量 + 对数市值中性化回归残差；③ A 股 T+1、涨跌停、停牌与卖方 \`0.05%\` 印花税；④ 缓冲带降换手（Buffer Rule）。
+
+## 6. 简历 STAR 子弹点
+- **简历版**：搭建离线截面因子检验闭环（MAD 去极值、Z-score、严格无前视收益对齐、Rank IC/ICIR、四分位分层扣费与换手评估），对比动量/低波/反转三因子并设计前视错移与代码打乱两类负控制实验定位泄漏特征，明确小截面噪声及向 A 股迁移所需的 PIT 与中性化改造方案。
+`
+};
+
+function renderLabRun(stages,isCloud){
+ const noteBanner=isCloud
+  ?`<div class="labAnswerBox pane"><div><strong>两个 GitHub 项目都已在「项目实验室」完整收录！</strong><p class="small"><code>A · PyPortfolioOpt</code>（commit <code>a6638d2</code>）与 <code>B · pairs-trading-research</code>（commit <code>632daae</code>）的源码、基线 CSV 结果表、净值/盯市图表与复现脚本已全部整合；云端版可直接阅读数据、勾选复现清单并撰写/同步报告，<b>运行 <code>cvxpy / statsmodels</code> 重型回测脚本与 <code>校验.py</code> 请在本地双击 <code>启动学习网站.command</code>（8796）执行</b>。</p></div><div class="links" style="margin:0"><button class="plain smBtn" data-act="labTab" data-id="guide">看 Step 0–6 复现路线 →</button><button class="plain smBtn" data-act="labTab" data-id="results">看真实结果怎么总结 →</button><button class="primary smBtn" data-act="labTab" data-id="report">写项目研究报告 →</button></div></div>`
+  :`<div class="labAnswerBox pane"><div><strong>两个 GitHub 项目都已在「项目实验室」完整收录，可直接一键运行！</strong><p class="small"><code>A · PyPortfolioOpt</code>（commit <code>a6638d2</code>）与 <code>B · pairs-trading-research</code>（commit <code>632daae</code>）已与 <code>C · 20 股截面因子</code> 及 3 个练手脚本全部整合在本页。按 <b>运行基线 → 勾 Step 0–6 复现清单 → 读结果解读 → 在报告工坊写出报告</b> 推进即可。</p></div><div class="links" style="margin:0"><button class="plain smBtn" data-act="labTab" data-id="guide">Step 0–6 复现路线 →</button><button class="plain smBtn" data-act="labTab" data-id="results">真实结果怎么总结 →</button><button class="primary smBtn" data-act="labTab" data-id="report">写项目研究报告 →</button></div></div>`;
+ const kpiMap={
+  A:[['7,126×20','价格矩阵 / 896 共同日'],['576 / 320','训练 / 评价行数'],['$17.46','README 整股余款'],['6.73% vs 16.28%','LW 收缩 vs 等权']],
+  B:[['6 股 × 495 日','印度市场原始收盘'],['54.0x / 57.5x','HDFC 费用低估倍数'],['4 笔','前估后验平仓数'],['+37.21 → −41.99','HDFC 含浮亏反转']],
+  C:[['20 股 × 896 日','复用 A 收盘价'],['3 + 1','动量/低波/反转/合成'],['2 个负控制','前视泄漏 + 代码错配'],['100% 离线','零账号跑通闭环']]
+ };
+ const imgMap={
+  A:'Github项目/A-组合优化/结果/后段净值.png',
+  B:'Github项目/B-配对交易/结果/后段盯市.png'
+ };
+ const simBanner=isCloud
+  ?'内嵌模拟交易台（万科 A / GOOG · 纯浏览器离线撮合）'
+  :'内嵌模拟交易台（万科 A · 无需另开标签页）';
+ const simHref=isCloud?'./simulator.html':'/simulator';
+ const sandboxDesc=isCloud
+  ?'云端版可在此查看隔离实验说明；实际新建本地硬盘沙盒请在电脑 8796 学习网站或终端执行 <code>新建个人实验.py</code>。'
+  :'自动在 <code>量化入门实战/个人实验/</code> 生成带时间戳的独立目录，新建后可在「资料库 → 个人实验」直接编辑和运行！';
+ return `${noteBanner}
+ ${showSimInline?`<section class="pane simWrap"><div class="flex" style="padding:10px 16px;border-bottom:1px solid var(--line)"><strong>${simBanner}</strong><a href="${simHref}" target="_blank" rel="noopener">单独全屏打开 ${ic('link',13)}</a></div><iframe src="${simHref}" class="simFrame" title="模拟交易台"></iframe></section>`:''}
+ ${outputs['job8']?`<div class="pane resultBox" id="job8" style="margin-bottom:16px"><b>校验.py 运行结果</b>${resultHTML(outputs['job8'])}</div>`:''}
+ <div class="links" style="margin-bottom:14px">${previewButton('Github项目/复现工作流SOP与新实验向导.md',false,'6 步复现 SOP')}${!C?.excludePdfs?previewButton('Github项目/两项量化研究复现指南.pdf',false,'站内阅读 A/B 复现指南 PDF'):''}${previewButton('Github项目/来源与校验.md',false,'来源与校验说明')}${previewButton('Github项目/两项研究逐日练习.ipynb',false,'两项研究逐日练习 Notebook')}${previewButton('5-6周/公开项目复现/结果/交互曲线.html',true,'站内打开 GOOG 交互曲线')}</div>
+ <section class="sandboxCard pane">
+  <div><strong>${ic('plus',17)} 一键新建个人实验目录（永不污染原仓库！）</strong><p class="small">${sandboxDesc}</p></div>
+  <div class="sandboxForm"><select id="sbProj"><option value="A">项目 A · 组合优化</option><option value="C">项目 C · 截面因子</option><option value="B">项目 B · 配对交易</option></select><input id="sbName" type="text" placeholder="实验名，例如 lw_monthly_20bp"><button class="primary" data-act="mkSandbox">新建实验目录</button></div>
+  <div id="sbOut" class="small"></div>
+ </section>
+ ${stages.map(([badge,name,roleTag,desc,check,todo,jobIdx,start,advJob,advLabel])=>{
+  const folder=jobIdx>=3?C.extra[jobIdx-3]:C.files[jobIdx+1];
+  const files=(C.outputs||[]).filter(p=>p.startsWith(folder+'/'));
+  const summary=files.find(p=>fileName(p)===check);
+  const stamp=store.runs[jobIdx];
+  const isMain=['A','C','B'].includes(badge);
+  const advPath=badge==='A'?'Github项目/A-组合优化/进阶扩展_滚动再平衡与成本敏感性.py':badge==='B'?'Github项目/B-配对交易/进阶扩展_滚动斜率与资金收益率审计.py':'';
+  const kpis=kpiMap[badge];
+  const chartPath=imgMap[badge];
+  return `<section class="project pane ${isMain?'projMain':''}"><div class="projectTop"><span class="stageNum">${badge}</span><div><div class="eyelabel">${esc(roleTag)}</div><h2>${name}</h2></div><span class="grow"></span>
+   ${advJob!==null?`<button class="plain" data-act="job" data-n="${advJob}" ${busy?'disabled':''}>${ic('zap',14)}${runJob===advJob?'运行中…':advLabel}</button>`:''}
+   <button class="primary" data-act="job" data-n="${jobIdx}" ${busy?'disabled':''}>${ic('play',14)}${runJob===jobIdx?'正在运行…':'运行基线实验'}</button></div><p>${desc}</p>
+   ${kpis?`<div class="labKpiRow">${kpis.map(([v,lbl])=>`<div class="labKpi"><b>${esc(v)}</b><span>${esc(lbl)}</span></div>`).join('')}</div>`:''}
+   <div class="links">${badge!=='C'?`<a href="#${jobIdx>=3?'github':'day'}/${start}">${ic('book',16)}分步编程</a>`:''}${previewButton(C.scripts[jobIdx],false,'查看基线源码')}${advPath?previewButton(advPath,false,'查看进阶源码'):''}${chartPath?previewButton(chartPath,true,'查看结果图表 PNG'):''}${jobIdx===1?'<a href="#review/0">六步复核</a>':''}${badge==='C'?previewButton('Github项目/C-截面因子入门/README.md',false,'项目 C 说明'):previewButton('Github项目/个人复现记录.md',false,'复现记录模板')}${['A','B','C'].includes(badge)?`<button class="fileLink" data-act="labJumpRep" data-id="${badge}">${ic('notes',15)}撰写 ${badge} 项目报告 →</button>`:''}</div>
+   <div class="resultBox" id="job${jobIdx}"><div class="flex wrap"><b>${stamp?'最近运行 · '+esc(stamp):'预置或待运行结果'}</b>${summary?previewButton(summary,true,'查看汇总表'):'<span class="small">点击上方“运行基线实验”生成结果</span>'}</div><p>${todo}</p>${files.length?`<details><summary>全部结果文件（${files.length}）</summary><div class="links">${files.map(p=>previewButton(p,true)).join('')}</div></details>`:''}
+   ${outputs['job'+jobIdx]?'<details open><summary>本次基线运行日志</summary>'+resultHTML(outputs['job'+jobIdx])+'</details>':''}
+   ${advJob!==null&&outputs['job'+advJob]?'<details open><summary>本次进阶扩展运行日志（结果已写入 个人实验/）</summary>'+resultHTML(outputs['job'+advJob])+'</details>':''}</div></section>`;
+ }).join('')}`;
+}
+
+function renderLabGuide(){
+ const doneSet=new Set(store.labDone||[]);
+ const allSteps=[...LAB_STEPS.A,...LAB_STEPS.B,...LAB_STEPS.C];
+ const doneCnt=allSteps.filter(s=>doneSet.has(s.id)).length;
+ const meta={
+  A:['项目 A · PyPortfolioOpt 组合优化（简历主项目 #1）','优先攻克！直接发挥统计研二的协方差估计、收缩与条件数优势。'],
+  B:['项目 B · pairs-trading-research 配对交易审计（统计审计副项目）','面试加分王！用独立手算抓出开源仓库 54x 费用低估、前视泄漏与小样本反转。'],
+  C:['项目 C · 20 股截面因子与 Rank IC（国内私募王牌 #2）','零账号离线跑通截面因子标准化、IC/ICIR、分层扣费与双负控制测试。']
+ };
+ const steps=LAB_STEPS[labProj]||LAB_STEPS.A;
+ const pDone=steps.filter(s=>doneSet.has(s.id)).length;
+ return `<div class="labIntro pane">
+  <div><strong>Python 薄弱怎么真正复现，而不是只会点「运行」？</strong><p class="small">严格按 <b>Step 0 → Step 6</b> 打卡：每步只读 1 个函数或手算 1 笔账；改参数前先在纸上写死预期结果，再运行验证。每勾完一项进度自动保存并支持跨设备同步。</p></div>
+  <div class="labProgBadge"><b>${doneCnt} / ${allSteps.length}</b><span>总复现步骤</span></div>
+ </div>
+ <div class="labProjSwitch">
+  ${['A','B','C'].map(k=>{
+   const c=LAB_STEPS[k].filter(s=>doneSet.has(s.id)).length;
+   return `<button class="labPBtn ${labProj===k?'on':''}" data-act="labProj" data-id="${k}"><b>项目 ${k}</b><span>${c}/${LAB_STEPS[k].length} 已完成</span></button>`;
+  }).join('')}
+ </div>
+ <section class="pane labStepPanel">
+  <div class="flex wrap" style="margin-bottom:14px"><div><h2>${meta[labProj][0]}</h2><p class="small">${meta[labProj][1]}</p></div><span class="pBadge pCore">${pDone} / ${steps.length} 步完成</span></div>
+  <progress value="${pDone}" max="${steps.length}" style="margin:0 0 18px"></progress>
+  <div class="labStepList">
+   ${steps.map(s=>{
+    const ok=doneSet.has(s.id);
+    return `<article class="labStepCard ${ok?'done':''}">
+     <button class="labCheck" data-act="toggleLabDone" data-id="${s.id}" aria-label="标记完成">${ok?ic('done',15):''}</button>
+     <div class="labStepBody">
+      <div class="flex wrap" style="gap:8px;justify-content:flex-start"><span class="pBadge ${ok?'pCore':'pRec'}">${esc(s.tag)}</span><span class="small">建议用时 ${esc(s.time)}</span></div>
+      <h3>${esc(s.title)}</h3>
+      <p>${s.desc}</p>
+      ${s.cmd?`<pre class="labCmd"><code>${esc(s.cmd)}</code></pre>`:''}
+      <div class="links" style="margin-top:8px">${s.file?previewButton(s.file,s.file.includes('/结果/'),'站内打开对应文件'):''}<button class="fileLink" data-act="labJumpRep" data-id="${labProj}">${ic('notes',14)}去写项目 ${labProj} 报告</button></div>
+     </div>
+    </article>`;
+   }).join('')}
+  </div>
+ </section>`;
+}
+
+function renderLabResults(){
+ return `<div class="labIntro pane">
+  <div><strong>结果总结万能公式：「口径与样本 → 对照发现 → 不利结果与检验 → 局限与下一步」</strong><p class="small">下面表格里的每一项数字均取自当前仓库 <code>结果/</code> 目录的真实 CSV 输出。<b>面试官最讨厌只贴一张漂亮净值图却不敢讲局限</b>，把不利结果主动说清反而能证明你是真懂统计的研究者。</p></div>
+ </div>
+
+ <section class="pane labResSec">
+  <div class="flex wrap"><h2>项目 A 真实输出解读（<code>后段比较.csv</code> &amp; <code>原例配置.csv</code>）</h2>${previewButton('Github项目/A-组合优化/结果/后段净值.png',true,'查看后段净值图 PNG')}</div>
+  <p class="small">样本：20 只美股共同无缺失 <code>896</code> 行（<code>2014-09-19 ~ 2018-04-11</code>），按 <code>2017-01-01</code> 切分训练 <code>576</code> 行 / 评价 <code>320</code> 行，首日收盘建仓后固定股数、未扣成本。</p>
+  ${table(['组合','累计收益','年化波动','最深回撤','初始最大权重','初始有效持股数','怎么解读'],[
+   ['等权 1/N','16.28%','14.11%','−10.47%','5.00%','20.00','强基线！20 股牛市中分散度最高、回撤最浅'],
+   ['样本最小方差','5.28%','11.93%','−12.48%','41.16% (T)','4.27','波动确有下降，但高度集中于 AT&T 导致集中风险'],
+   ['收缩最小方差 (LW)','6.73%','11.61%','−12.90%','32.40% (T)','5.69','比样本版降波、降集中、多赚 +1.45%，但仍跑输等权'],
+   ['最大夏普','35.07%','17.08%','−11.87%','41.54% (AMZN)','3.34','单段牛市极值，波动最高、持股最集中，严禁吹嘘！']
+  ])}
+  <div class="labKeyPoints">
+   <div><b>必讲亮点 1（整股现实约束）</b><p class="small">README <code>$10,000</code> 基线模型夏普 <code>1.38</code>（年化 <code>29.9%</code>/波动 <code>21.8%</code>），但整股分配后余款 <code>$17.46</code>，且 <code>AMZN</code> 理论权重 <code>3.53%</code> 却买 <code>0</code> 股（股价 <code>$1,427.05</code>）——说明理论权重不能等同可成交权重。</p></div>
+   <div><b>必讲亮点 2（诚实解释跑输）</b><p class="small">为何 LW 收缩最小方差跑输等权？因为优化器目标函数是<b>最小化方差而非最大化牛市收益</b>，且估计窗口仅 576 日、未设行业上限、后段未再平衡且含固定股票池幸存者偏差。</p></div>
+  </div>
+ </section>
+
+ <section class="pane labResSec">
+  <div class="flex wrap"><h2>项目 B 真实输出解读（<code>原版与费用对照.csv</code> &amp; <code>前估后验.csv</code>）</h2>${previewButton('Github项目/B-配对交易/结果/后段盯市.png',true,'查看后段盯市图 PNG')}</div>
+  <p class="small">单位：卢比 / 一单位价差（每腿费率 <code>10 bp = 0.001</code>）。注意：对比「原版价差计费」与「真实双腿计费」，以及「全样本静态 β」与「隔离前段 <code>248</code> 日 β」。</p>
+  ${table(['配对与区间','斜率 β','已平仓','原版价差费','双腿真实费','低估倍数','原版净损益','双腿净损益','审计结论'],[
+   ['HDFC_ICICI @ 2026-01-30','0.7171','6','0.41','22.03','54.0x','93.19','71.57','按 |价差| 计费严重漏算双腿名义金额'],
+   ['HDFC_ICICI @ 2026-03-30','0.7097','7','0.45','25.64','57.5x','86.89','61.70','与 1 月份高度重叠，非两个独立样本'],
+   ['INFY_TCS @ 2026-01-30','0.2811','4','5.05','20.84','4.1x','−307.67','−323.46','非协整强行交易导致巨亏'],
+   ['AXIS_KOTAK @ 2026-01-30','0.6471','4','7.00','11.22','1.6x','−92.36','−96.58','价差 ADF p=0.444 不平稳']
+  ])}
+  <h3>严格隔离前估后验（训练 248 日 → 后段 247 日，每腿 10 bp）</h3>
+  ${table(['配对','训练 β','训练协整 p','已平仓','双腿已平仓净额','期末仓位','含未平仓浮盈亏','怎么解读'],[
+   ['HDFC_ICICI','0.6319','0.00546','4','+37.21','1（未平）','−41.99','仅算平仓像盈利，加上期末浮亏立刻转负！'],
+   ['INFY_TCS','0.4997','0.72532','4','+49.22','0','+49.22','协整不显著却赚 49 卢比 = 小样本运气反例'],
+   ['AXIS_KOTAK','−1.3843','0.49221','4','−148.25','1（未平）','−253.52','训练出现负斜率，失去均值回归对冲逻辑']
+  ])}
+ </section>
+
+ <section class="pane labResSec">
+  <h2>简历 / 面试表述红黑榜（直接套用！）</h2>
+  <div class="labContrastGrid">
+   <div class="labBad">
+    <strong>❌ 千万别这样写（面试一追问就穿帮）</strong>
+    <ul>
+     <li>“独立开发组合优化与配对交易量化策略，年化夏普 1.38，收益率 35%。”（把上游 README 样本内数当实盘业绩，刻意隐藏等权与回撤）</li>
+     <li>“HDFC/ICICI 配对交易胜率 83.3%，夏普 1.00，实盘可行。”（6 笔成交 + 54 倍漏算费用 + 全样本 β 前视泄漏！）</li>
+     <li>“跑通 20 股动量多因子策略，Rank IC 显著盈利。”（隐瞒小截面噪声、未做中性化与负控制）</li>
+    </ul>
+   </div>
+   <div class="labGood">
+    <strong>✅ 统计研二高分写法（口径清晰 + 有证据 + 诚实边界）</strong>
+    <ul>
+     <li>“复现 <code>PyPortfolioOpt</code>（v1.6.0）并做 <code>576/320</code> 日样本外审计与末日扰动防泄漏断言；LW 收缩将最大权重 <code>41.16%→32.40%</code>、波动 <code>11.93%→11.61%</code>，但如实披露均跑输等权 <code>+16.28%</code>。”</li>
+     <li>“审计开源配对仓库 <code>pairs-trading-research</code>，定位 3 大缺陷：双腿费用漏算 <strong>54.0x–57.5x</strong>（净利 <code>93.19→71.57</code>）、静态 β 前视泄漏、隔离后 4 笔平仓 <code>+37.21</code> 含浮亏反转至 <code>−41.99</code> 卢比。”</li>
+     <li>“离线搭通 20 股截面因子闭环（MAD/Z-score/Rank IC/分层扣费），附前视错移与代码错配双负控制验证；明确小截面局限与向 A 股 PIT 迁移清单。”</li>
+    </ul>
+   </div>
+  </div>
+ </section>`;
+}
+
+function renderLabReport(){
+ if(!store.labReports)store.labReports={};
+ const txt=store.labReports[labRepProj]??LAB_REPORT_TEMPLATES[labRepProj];
+ const titles={A:'项目 A · 组合优化与协方差收缩研究报告',B:'项目 B · 配对交易复现与统计审计报告',C:'项目 C · 截面因子与 Rank IC 报告'};
+ const fname={A:'项目A_PyPortfolioOpt研究报告.md',B:'项目B_配对交易统计审计报告.md',C:'项目C_截面因子RankIC报告.md'};
+ return `<div class="labIntro pane">
+  <div><strong>标准量化研究报告 7 段结构（直接套模板，写完导出 <code>.md</code> 放进个人 GitHub / 作品集）</strong><p class="small">① 摘要先给结论 → ② 数据口径与预注册假设 → ③ 基线复现与手算核验 → ④ 缺陷定位与负面结果 → ⑤ 单变量消融扩展 → ⑥ 统计局限与下一步 → ⑦ 简历 STAR 子弹点与 90 秒口述稿。输入内容自动保存，并支持云端跨设备同步！</p></div>
+ </div>
+ <div class="labProjSwitch">
+  ${['A','B','C'].map(k=>{
+   const custom=Object.hasOwn(store.labReports,k);
+   return `<button class="labPBtn ${labRepProj===k?'on':''}" data-act="labRepProj" data-id="${k}"><b>${k} 报告模板</b><span>${custom?'已编辑草稿':'默认模板'}</span></button>`;
+  }).join('')}
+ </div>
+ <section class="pane labReportBox">
+  <div class="flex wrap" style="margin-bottom:12px">
+   <div><h2 style="font-size:18px">${titles[labRepProj]}</h2><span class="small">输出文件名：<code>${fname[labRepProj]}</code>（自动保存在浏览器）</span></div>
+   <div class="links" style="margin:0">
+    <button class="plain smBtn" data-act="resetLabReport">恢复默认模板</button>
+    <button class="plain smBtn" data-act="copyLabReport">${ic('copy',14)}复制 Markdown</button>
+    <button class="primary smBtn" data-act="dlLabReport">${ic('download',14)}下载 .md 报告</button>
+   </div>
+  </div>
+  <div class="labSplitEdit">
+   <div class="labEditCol"><div class="labColHead">Markdown 编辑区（直接填入你的实验输出）</div><textarea id="labRepArea" spellcheck="false">${esc(txt)}</textarea></div>
+   <div class="labPrevCol"><div class="labColHead">实时排版预览</div><article class="markdown labPrevBody" id="labRepPrev">${md(txt)}</article></div>
+  </div>
+ </section>`;
+}
+
 function lab(){
+ const isCloud=!!C?.cloudMode;
  const stages=[
  ['A','组合优化与协方差收缩','主项目 #1（强烈推荐！）','复现 PyPortfolioOpt 整股分配 + 20 股样本外对比；点击右侧按钮也可一键跑「进阶滚动再平衡与条件数诊断」。','后段比较.csv','576 行训练、320 行评价。重点讲清 Ledoit-Wolf 收缩如何压制噪声协方差。',3,1,6,'运行进阶滚动再平衡'],
  ['C','20 股截面因子与 Rank IC','国内私募实习王牌 #2！','完全离线（复用本地 20 股行情），走完 MAD 去极值 → Z-score → Rank IC / ICIR → 四分位分层扣费 → 前视/错配两个负控制反例！','因子汇总.csv','检验并比较正反两个控制实验，打通国内量化多因子实习闭环。',5,1,null,''],
@@ -792,35 +1132,26 @@ function lab(){
  ['02','公开双均线策略复现','练手工具（GOOG）','复核 Backtesting.py 0.6.5 双均线示例，定位 462.64% 与 589.35% 差异来源。交互曲线直接站内打开！','对照结果.csv','复核 93 笔已平仓和 1 笔期末持仓。',1,29,null,''],
  ['03','分段检验与研究报告','练手收尾（分块重采样）','学习假设预注册、圆形分块重采样与一页报告写法。同样的方法迁移到项目 A/C 上写简历！','分段对照.csv','检查 6 组分段与 4 档块长敏感性区间。',2,43,null,'']];
 
- main.innerHTML=`<div class="widePage"><div class="pageTitle"><div><div class="eyelabel">一站式脚本执行中心 · 无需再去访达双击 .command</div><h1>项目实验室</h1><p>全部 9 个运行/校验脚本 + 内嵌模拟交易台 + 隔离实验沙盒，都在这一页</p></div>
+ const tabDefs=[
+  ['run','play','复现工作台（运行与数据）'],
+  ['guide','done','复现路线（Step 0–6 清单）'],
+  ['results','chart','结果怎么总结（真实指标解读）'],
+  ['report','notes','报告撰写工坊（模板与导出）']
+ ];
+ const doneCnt=(store.labDone||[]).length;
+ main.innerHTML=`<div class="widePage"><div class="pageTitle"><div><div class="eyelabel">两项 GitHub 研究 + 截面因子 C + 复现闭环报告</div><h1>项目实验室</h1><p>含 9 个运行/校验脚本、Step 0–6 复现清单（已完成 ${doneCnt}/19）、真实 CSV 结果解读与报告在线导出</p></div>
  <div class="links"><button class="plain" data-act="job" data-n="8" ${busy?'disabled':''}>${ic('done',15)}运行校验.py（SHA-256）</button><button class="primary" data-act="toggleSim">${ic('chart',15)}${showSimInline?'收起模拟交易台':'展开内嵌模拟交易台'}</button></div></div>
-
- ${showSimInline?`<section class="pane simWrap"><div class="flex" style="padding:10px 16px;border-bottom:1px solid var(--line)"><strong>内嵌模拟交易台（万科 A / GOOG · 纯浏览器离线撮合）</strong><a href="./simulator.html" target="_blank" rel="noopener">单独全屏打开 ${ic('link',13)}</a></div><iframe src="./simulator.html" class="simFrame" title="模拟交易台"></iframe></section>`:''}
- ${outputs['job8']?`<div class="pane resultBox" id="job8" style="margin-bottom:16px"><b>校验.py 运行结果</b>${resultHTML(outputs['job8'])}</div>`:''}
-
- <div class="links">${previewButton('Github项目/复现工作流SOP与新实验向导.md',false,'6 步复现 SOP')}${previewButton('Github项目/两项量化研究复现指南.pdf',false,'站内阅读 A/B 复现指南 PDF')}${previewButton('Github项目/来源与校验.md')}${previewButton('5-6周/公开项目复现/结果/交互曲线.html',true,'站内打开 GOOG 交互曲线')}</div>
-
- <section class="sandboxCard pane">
-  <div><strong>${ic('plus',17)} 一键新建个人实验目录（永不污染原仓库！）</strong><p class="small">自动在 <code>量化入门实战/个人实验/</code> 生成带时间戳的独立目录，新建后可在「资料库 → 个人实验」直接编辑和运行！</p></div>
-  <div class="sandboxForm"><select id="sbProj"><option value="A">项目 A · 组合优化</option><option value="C">项目 C · 截面因子</option><option value="B">项目 B · 配对交易</option></select><input id="sbName" type="text" placeholder="实验名，例如 lw_monthly_20bp"><button class="primary" data-act="mkSandbox">新建实验目录</button></div>
-  <div id="sbOut" class="small"></div>
- </section>
-
- ${stages.map(([badge,name,roleTag,desc,check,todo,jobIdx,start,advJob,advLabel])=>{
- const folder=jobIdx>=3?C.extra[jobIdx-3]:C.files[jobIdx+1];
- const files=(C.outputs||[]).filter(p=>p.startsWith(folder+'/'));
- const summary=files.find(p=>fileName(p)===check);
- const stamp=store.runs[jobIdx];
- const isMain=['A','C'].includes(badge);
- const advPath=badge==='A'?'Github项目/A-组合优化/进阶扩展_滚动再平衡与成本敏感性.py':badge==='B'?'Github项目/B-配对交易/进阶扩展_滚动斜率与资金收益率审计.py':'';
- return `<section class="project pane ${isMain?'projMain':''}"><div class="projectTop"><span class="stageNum">${badge}</span><div><div class="eyelabel">${esc(roleTag)}</div><h2>${name}</h2></div><span class="grow"></span>
- ${advJob!==null?`<button class="plain" data-act="job" data-n="${advJob}" ${busy?'disabled':''}>${ic('zap',14)}${runJob===advJob?'运行中…':advLabel}</button>`:''}
- <button class="primary" data-act="job" data-n="${jobIdx}" ${busy?'disabled':''}>${ic('play',14)}${runJob===jobIdx?'正在运行…':'运行基线实验'}</button></div><p>${desc}</p>
- <div class="links">${badge!=='C'?`<a href="#${jobIdx>=3?'github':'day'}/${start}">${ic('book',16)}分步编程</a>`:''}${previewButton(C.scripts[jobIdx],false,'查看基线源码')}${advPath?previewButton(advPath,false,'查看进阶源码'):''}${jobIdx===1?'<a href="#review/0">六步复核</a>':''}${badge==='C'?previewButton('Github项目/C-截面因子入门/README.md',false,'项目 C 说明'):previewButton('Github项目/个人复现记录.md')}</div>
- <div class="resultBox" id="job${jobIdx}"><div class="flex wrap"><b>${stamp?'最近运行 · '+esc(stamp):'预置或待运行结果'}</b>${summary?previewButton(summary,true,'查看汇总表'):'<span class="small">点击上方“运行基线实验”生成结果</span>'}</div><p>${todo}</p>${files.length?`<details><summary>全部结果文件（${files.length}）</summary><div class="links">${files.map(p=>previewButton(p,true)).join('')}</div></details>`:''}
- ${outputs['job'+jobIdx]?'<details open><summary>本次基线运行日志</summary>'+resultHTML(outputs['job'+jobIdx])+'</details>':''}
- ${advJob!==null&&outputs['job'+advJob]?'<details open><summary>本次进阶扩展运行日志（结果已写入 个人实验/）</summary>'+resultHTML(outputs['job'+advJob])+'</details>':''}</div></section>`}).join('')}
+ <div class="labTabs">${tabDefs.map(([k,ico,lbl])=>`<button class="${labTab===k?'active':''}" data-act="labTab" data-id="${k}">${ic(ico,15)}${lbl}</button>`).join('')}</div>
+ <div id="labPane">${labTab==='run'?renderLabRun(stages,isCloud):labTab==='guide'?renderLabGuide():labTab==='results'?renderLabResults():renderLabReport()}</div>
  </div>`;
+
+ if(labTab==='report'&&$('#labRepArea')){
+  $('#labRepArea').oninput=e=>{
+   if(!store.labReports)store.labReports={};
+   store.labReports[labRepProj]=e.target.value;save();
+   if($('#labRepPrev'))$('#labRepPrev').innerHTML=md(e.target.value);
+  };
+ }
 }
 async function project(i){
  if(busy)return;
@@ -1012,7 +1343,7 @@ function md(s){
   const t=raw.trim();if(!t)continue;
   if((t.match(/\$\$/g)||[]).length===1){dispBuf=[raw];inDisplay=true;continue}
   if(t.startsWith('$$')&&t.endsWith('$$')&&t.length>4){html+=`<div class="knowFormula knowLatex">${fmtMath(t)}</div>`;continue}
-  if(t.startsWith('|')&&lines[i+1]?.trim().startsWith('|---')){
+  if(t.startsWith('|')&&/^\|[\s:\-|]+\|$/.test(lines[i+1]?.trim()||'')&&lines[i+1].includes('---')){
    const row=ln=>ln.trim().slice(1,-1).split('|').map(v=>v.trim());const cols=row(t),rows=[];i++;
    while(lines[i+1]?.trim().startsWith('|'))rows.push(row(lines[++i]));
    html+=table(cols,rows);continue;
@@ -1109,6 +1440,32 @@ document.addEventListener('click',async e=>{
   save();renderKnowledge();notify(store.knowDone.includes(id)?'已标记本章掌握！':'已取消掌握标记');break;
  }
  case 'toggleSim':showSimInline=!showSimInline;lab();break;
+ case 'labTab':labTab=id;lab();break;
+ case 'labProj':labProj=id;lab();break;
+ case 'labRepProj':labRepProj=id;lab();break;
+ case 'labJumpRep':labTab='report';labRepProj=id;lab();window.scrollTo(0,0);break;
+ case 'toggleLabDone':{
+  if(!Array.isArray(store.labDone))store.labDone=[];
+  if(store.labDone.includes(id))store.labDone=store.labDone.filter(x=>x!==id);
+  else store.labDone.push(id);
+  save();lab();notify(store.labDone.includes(id)?'已打卡此复现步骤！':'已取消打卡');break;
+ }
+ case 'dlLabReport':{
+  const fname={A:'项目A_PyPortfolioOpt研究报告.md',B:'项目B_配对交易统计审计报告.md',C:'项目C_截面因子RankIC报告.md'}[labRepProj];
+  const txt=(store.labReports&&store.labReports[labRepProj])??LAB_REPORT_TEMPLATES[labRepProj];
+  download(fname,txt);notify('已下载报告 '+fname);break;
+ }
+ case 'copyLabReport':{
+  const txt=(store.labReports&&store.labReports[labRepProj])??LAB_REPORT_TEMPLATES[labRepProj];
+  await navigator.clipboard.writeText(txt);notify('已复制报告 Markdown 到剪贴板');break;
+ }
+ case 'resetLabReport':{
+  if(confirm('恢复为默认报告模板？当前编辑内容将被替换。')){
+   if(!store.labReports)store.labReports={};
+   delete store.labReports[labRepProj];save();lab();notify('已恢复默认模板');
+  }
+  break;
+ }
  case 'addApp':{
   const firm=prompt('公司与岗位（例如：九坤 · 量化研究实习）：');if(!firm)break;
   const ver=prompt('简历版本（例如：v0.1 / v1.0-因子版）：','v0.1')||'v0.1';

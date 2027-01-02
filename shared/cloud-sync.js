@@ -95,8 +95,10 @@
       base.careerDone = unionArr(a.careerDone, b.careerDone);
       base.drillsDone = unionArr(a.drillsDone, b.drillsDone);
       base.knowDone = unionArr(a.knowDone, b.knowDone);
+      base.labDone = unionArr(a.labDone, b.labDone);
       base.notes = remoteNewer ? Object.assign({}, a.notes, b.notes) : Object.assign({}, b.notes, a.notes);
       base.knowNotes = remoteNewer ? Object.assign({}, a.knowNotes, b.knowNotes) : Object.assign({}, b.knowNotes, a.knowNotes);
+      base.labReports = remoteNewer ? Object.assign({}, a.labReports, b.labReports) : Object.assign({}, b.labReports, a.labReports);
       base.drafts = remoteNewer ? Object.assign({}, a.drafts, b.drafts) : Object.assign({}, b.drafts, a.drafts);
       base.drillDrafts = remoteNewer ? Object.assign({}, a.drillDrafts, b.drillDrafts) : Object.assign({}, b.drillDrafts, a.drillDrafts);
       base.docs = remoteNewer ? Object.assign({}, a.docs, b.docs) : Object.assign({}, b.docs, a.docs);
