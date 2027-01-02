@@ -299,3 +299,16 @@ dialog{border-radius:20px;box-shadow:0 24px 80px rgba(27,37,89,.28)}
 .numbers{background-color:#f5f7ff;background-image:radial-gradient(#4318ff1a .85px,transparent .9px);border-color:#dce4f8}
 .cells .picked b{background:linear-gradient(135deg,#4318ff,#7c3aed);border-color:#4318ff;box-shadow:0 3px 0 #2f0fd1}
 .math{color:#3730a3;border-top-color:#d7e3fc}
+
+
+/* ===== Horizon UI Review Overview Charts ===== */
+.hzRevGrid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin:14px 0 20px}
+.hzRevCard{border:1px solid #e2e8f5;border-radius:16px;padding:16px 18px;background:linear-gradient(180deg,#f9fbff 0%,#fff 45%);display:flex;flex-direction:column;gap:8px;min-width:0}
+.hzRevCard>b{font-size:14.5px;color:#1b2559}
+.hzRevCard>small{font-size:12px;color:#8e9bbf}
+.hzSvg{width:100%;height:auto;display:block;overflow:visible}
+.hzRevPieRow{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:6px 0}
+.hzRevStats{display:grid;gap:8px;font-size:13px;color:#3b4973}
+.hzRevStats i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.hzRevStats b{color:#1b2559}
+@media(max-width:900px){.hzRevGrid{grid-template-columns:1fr}}

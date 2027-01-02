@@ -200,7 +200,152 @@ const tabs=[
  ['notes','notes','我的笔记']
 ];
 const storageKey='rixu.course.v1';
-const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false,knowDone:[],knowNotes:{},labDone:[],labReports:{}});
+const defaultStore=()=>({day:1,done:[],notes:{},drafts:{},docs:{},parts:{},runs:{},track:'sprint4',careerDone:[],apps:[],drillsDone:[],drillDrafts:{},drillMode:'skeleton',onlyCore:false,knowDone:[],knowNotes:{},labDone:[],labReports:{},dailyLog:{}});
+let todayBarMode='modules';
+const hzDayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function logStudy(delta=1){
+ const k=hzDayKey();
+ if(!store.dailyLog||typeof store.dailyLog!=='object')store.dailyLog={};
+ store.dailyLog[k]=Math.max(0,(Number(store.dailyLog[k])||0)+delta);
+}
+function hzSmooth(pts){
+ if(!pts.length)return '';
+ let d=`M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+ for(let i=0;i<pts.length-1;i++){
+  const p0=pts[i],p1=pts[i+1],cx=(p0[0]+p1[0])/2;
+  d+=` C ${cx.toFixed(1)} ${p0[1].toFixed(1)}, ${cx.toFixed(1)} ${p1[1].toFixed(1)}, ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+ }
+ return d;
+}
+function hzSplineSvg(actual,target){
+ const W=460,H=184,L=24,R=20,T=26,B=28,cw=W-L-R,ch=H-T-B;
+ const map=arr=>arr.map((v,i)=>[L+(cw*i)/(arr.length-1),T+ch*(1-Math.max(0,Math.min(100,v))/100)]);
+ const a=map(actual),t=map(target),ap=hzSmooth(a),tp=hzSmooth(t);
+ const area=`${ap} L ${a[a.length-1][0].toFixed(1)} ${(T+ch).toFixed(1)} L ${a[0][0].toFixed(1)} ${(T+ch).toFixed(1)} Z`;
+ const hi=Math.max(0,actual.reduce((b,v,i)=>v>0?i:b,0)),[hx,hy]=a[hi];
+ const px=Math.max(L+2,Math.min(W-R-54,hx-27)),py=Math.max(4,hy-30);
+ return `<svg class="hzSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="8周累计学习曲线">
+  <defs><linearGradient id="hzSpArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4318ff" stop-opacity=".16"/><stop offset="100%" stop-color="#4318ff" stop-opacity=".01"/></linearGradient></defs>
+  ${[0,50,100].map(g=>`<line x1="${L}" y1="${(T+ch*(1-g/100)).toFixed(1)}" x2="${W-R}" y2="${(T+ch*(1-g/100)).toFixed(1)}" stroke="#edf2fa"/>`).join('')}
+  <path d="${area}" fill="url(#hzSpArea)"/>
+  <path d="${tp}" fill="none" stroke="#39b8ff" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <path d="${ap}" fill="none" stroke="#4318ff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="6" fill="#fff" stroke="#4318ff" stroke-width="3"/>
+  <rect x="${px.toFixed(1)}" y="${py.toFixed(1)}" width="54" height="22" rx="7" fill="#4318ff"/>
+  <text x="${(px+27).toFixed(1)}" y="${(py+14.5).toFixed(1)}" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">${Math.round(actual[hi])}%</text>
+  ${actual.map((_,i)=>`<text x="${a[i][0].toFixed(1)}" y="${H-7}" text-anchor="middle" font-size="11" fill="#8e9bbf" font-weight="600">W${i+1}</text>`).join('')}
+ </svg>`;
+}
+function hzStackedWeeksSvg(){
+ const W=440,H=184,L=14,R=14,T=14,B=28,ch=H-T-B,bw=20,step=(W-L-R)/8;
+ const doneSet=new Set(store.done||[]),defs=[],cols=[];
+ for(let w=0;w<8;w++){
+  let dCnt=0,cRem=0;
+  for(let j=0;j<7;j++){const n=w*7+j+1;if(doneSet.has(n))dCnt++;else if(C.days[n-1]?.priority==='core')cRem++}
+  const x=L+step*w+(step-bw)/2,hD=(dCnt/7)*ch,hC=(cRem/7)*ch,yD=T+ch-hD,yC=yD-hC;
+  defs.push(`<clipPath id="hzWk${w}"><rect x="${x.toFixed(1)}" y="${T}" width="${bw}" height="${ch}" rx="7"/></clipPath>`);
+  cols.push(`<g><title>第 ${w+1} 周：已完成 ${dCnt}/7 天 · 核心待学 ${cRem} 天</title>
+   <rect x="${x.toFixed(1)}" y="${T}" width="${bw}" height="${ch}" rx="7" fill="#eff4fb"/>
+   <g clip-path="url(#hzWk${w})">${hC>0?`<rect x="${x.toFixed(1)}" y="${yC.toFixed(1)}" width="${bw}" height="${(hC+1).toFixed(1)}" fill="#6ad2ff"/>`:''}${hD>0?`<rect x="${x.toFixed(1)}" y="${yD.toFixed(1)}" width="${bw}" height="${(hD+1).toFixed(1)}" fill="#4318ff"/>`:''}</g>
+   <text x="${(x+bw/2).toFixed(1)}" y="${T+ch+18}" text-anchor="middle" font-size="11" fill="#8e9bbf" font-weight="600">W${w+1}</text>
+  </g>`);
+ }
+ return `<svg class="hzSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="8周进度堆叠柱状图"><defs>${defs.join('')}</defs>${cols.join('')}</svg>`;
+}
+function hzBarsSvg(items,maxVal){
+ const W=390,H=172,L=10,R=10,T=22,B=26,ch=H-T-B,step=(W-L-R)/Math.max(1,items.length);
+ const bw=Math.min(26,Math.floor(step*0.56)),sMax=Math.max(1,maxVal);
+ return `<svg class="hzSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="柱状进度统计">
+  <defs><linearGradient id="hzBGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4318ff"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs>
+  ${items.map((it,i)=>{
+   const x=L+step*i+(step-bw)/2,h=it.val>0?Math.max(8,(it.val/sMax)*ch):4,y=T+ch-h;
+   return `<g><title>${esc(it.tip||`${it.label}：${it.val}`)}</title>
+    <rect x="${x.toFixed(1)}" y="${T}" width="${bw}" height="${ch}" rx="7" fill="#f4f7fe"/>
+    <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="7" fill="${it.val>0?(it.fill||'url(#hzBGrad)'):'#dbe4f5'}"/>
+    <text x="${(x+bw/2).toFixed(1)}" y="${Math.max(12,y-5).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#1b2559" font-weight="700">${esc(it.display??it.val)}</text>
+    <text x="${(x+bw/2).toFixed(1)}" y="${T+ch+17}" text-anchor="middle" font-size="11" fill="#8e9bbf" font-weight="600">${esc(it.label)}</text>
+   </g>`;
+  }).join('')}
+ </svg>`;
+}
+function hzPieSvg(done,doing,todo){
+ const tot=Math.max(1,done+doing+todo),cx=72,cy=72,r=58;
+ const parts=[{v:done,c:'#4318ff',l:'已完成'},{v:doing,c:'#6ad2ff',l:'草稿/进行中'},{v:todo,c:'#eff4fb',l:'未开始'}].filter(p=>p.v>0);
+ if(parts.length===1)return `<svg width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="完成占比饼图"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${parts[0].c}" stroke="#fff" stroke-width="2"><title>${parts[0].l}：${parts[0].v}</title></circle></svg>`;
+ let ang=-Math.PI/2;
+ return `<svg width="144" height="144" viewBox="0 0 144 144" role="img" aria-label="完成占比饼图">${parts.map(p=>{
+  const f=p.v/tot,end=ang+f*Math.PI*2;
+  const x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);
+  ang=end;
+  return `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${f>0.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${p.c}" stroke="#fff" stroke-width="2"><title>${p.l}：${p.v} (${Math.round(f*100)}%)</title></path>`;
+ }).join('')}</svg>`;
+}
+function renderTodayViz(){
+ const knowTot=(C.knowledge||[]).reduce((s,d)=>s+(d.items||[]).length,0)||76;
+ const labTot=Object.values(LAB_STEPS).reduce((s,a)=>s+a.length,0)||19;
+ const drillTot=(C.drills||[]).length||15;
+ const careerTot=(C.careerChecklist||[]).length||1;
+ const mods=[
+  {label:'主课',name:'主线课程',done:store.done.length,total:56,fill:'#4318ff'},
+  {label:'微练',name:'戒AI微练',done:store.drillsDone.length,total:drillTot,fill:'#7c3aed'},
+  {label:'知识',name:'知识点汇总',done:(store.knowDone||[]).length,total:knowTot,fill:'#0284c7'},
+  {label:'实验',name:'项目实验室',done:(store.labDone||[]).length,total:labTot,fill:'#059669'},
+  {label:'求职',name:'求职清单',done:store.careerDone.length,total:careerTot,fill:'#f59e0b'},
+ ];
+ const totDone=mods.reduce((s,m)=>s+m.done,0),totAll=mods.reduce((s,m)=>s+m.total,0);
+ const draftCnt=Object.keys(store.drafts||{}).length+Object.keys(store.drillDrafts||{}).length;
+ const doingCnt=Math.min(totAll-totDone,draftCnt);
+ const todoCnt=Math.max(0,totAll-totDone-doingCnt);
+ const donePct=Math.round((totDone/Math.max(1,totAll))*100);
+ const remPct=Math.max(0,100-donePct);
+ const actualCum=[];let run=0;
+ for(let w=0;w<8;w++){for(let j=1;j<=7;j++)if(store.done.includes(w*7+j))run++;actualCum.push(Math.round(run/56*100))}
+ const targetCum=store.track==='sprint4'?[25,50,75,100,100,100,100,100]:store.track==='balanced6'?[17,33,50,67,83,100,100,100]:[12,25,38,50,63,75,88,100];
+ let barSection='';
+ if(todayBarMode==='daily'){
+  const log=store.dailyLog||{},days=[];
+  for(let k=6;k>=0;k--){const dt=new Date();dt.setDate(dt.getDate()-k);const key=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');days.push({label:(dt.getMonth()+1)+'/'+dt.getDate(),val:Number(log[key]||0),tip:`${key}：完成 ${log[key]||0} 项`})}
+  const sum7=days.reduce((s,d)=>s+d.val,0);
+  barSection=`<div class="hzBig"><b>${sum7} 项</b><span class="small">近 7 天真实打卡总数</span></div>${hzBarsSvg(days,Math.max(4,...days.map(d=>d.val)))}`;
+ }else{
+  const mb=mods.map(m=>{const pct=Math.round(m.done/Math.max(1,m.total)*100);return {label:m.label,val:pct,display:pct+'%',fill:m.fill,tip:`${m.name}：${m.done}/${m.total} (${pct}%)`}});
+  barSection=`<div class="hzBig"><b>${totDone} / ${totAll}</b><span class="small">全模块累计完成数</span></div>${hzBarsSvg(mb,100)}`;
+ }
+ return `<section class="hzVizTop">
+  <div class="hzVizCard pane">
+   <div class="hzVizHead"><div><h3>累计学习进度曲线（实测 vs 节奏目标）</h3><p class="small">按当前节奏（${store.track==='sprint4'?'4 周冲刺':store.track==='balanced6'?'6 周稳扎':'8 周全栈'}）自动绘制参考线</p></div><span class="hzVizIco">↗</span></div>
+   <div class="hzBig"><b>${store.done.length} / 56 天</b><span class="hzPillOk">${totPctLabel(donePct)}</span></div>
+   ${hzSplineSvg(actualCum,targetCum)}
+   <div class="hzLegend"><span><i style="background:#4318ff"></i>实际累计完成率</span><span><i style="background:#39b8ff"></i>目标节奏线</span></div>
+  </div>
+  <div class="hzVizCard pane">
+   <div class="hzVizHead"><div><h3>8 周课程进度堆叠柱状图</h3><p class="small">悬停任意柱条查看当周已完成与核心待学天数</p></div><span class="hzVizIco">▤</span></div>
+   ${hzStackedWeeksSvg()}
+   <div class="hzLegend"><span><i style="background:#4318ff"></i>已完成</span><span><i style="background:#6ad2ff"></i>核心待学</span><span><i style="background:#dce5f5"></i>其余待学</span></div>
+  </div>
+ </section>
+ <section class="hzVizBot">
+  <div class="hzVizCard pane">
+   <div class="hzVizHead"><div><h3>${todayBarMode==='daily'?'近 7 天学习打卡柱状图':'各模块完成率柱状图'}</h3><p class="small">每次勾选完成任务自动记入今日打卡</p></div><div class="seg"><button type="button" class="${todayBarMode==='modules'?'on':''}" data-hzbm="modules">模块</button><button type="button" class="${todayBarMode==='daily'?'on':''}" data-hzbm="daily">近7天</button></div></div>
+   ${barSection}
+  </div>
+  <div class="hzVizCard pane">
+   <div class="hzVizHead"><div><h3>学习任务完成占比</h3><p class="small">跨主课 / 微练 / 知识点 / 实验室 / 求职清单</p></div><span class="hzVizIco">◔</span></div>
+   <div class="hzPieWrap">${hzPieSvg(totDone,doingCnt,todoCnt)}<div class="hzPieFoot"><div><small><span style="color:#4318ff">●</span> 已完成</small><b>${donePct}%</b></div><div><small><span style="color:#6ad2ff">●</span> 未完成</small><b>${remPct}%</b></div></div></div>
+  </div>
+ </section>`;
+}
+function totPctLabel(pct){return pct>0?`总进度 ${pct}%`:'开启今日第 1 次打卡'}
+function renderKnowBarChart(domains,doneSet){
+ const hues=['#4318ff','#0284c7','#059669','#d97706','#e11d48','#7c3aed','#0d9488','#ea580c','#2563eb','#db2777'];
+ return `<section class="hzVizCard pane" style="margin-bottom:16px">
+  <div class="hzVizHead"><div><h3>${domains.length} 大专题掌握度一览</h3><p class="small">点击任意专题条直达精读 · 与下方彩色卡片实时联动</p></div><span class="hzVizIco">◫</span></div>
+  <div class="hzDomBars">${domains.map((d,i)=>{
+   const dc=d.items.filter(it=>doneSet.has(it.id)).length,tot=d.items.length,pct=Math.round(dc/Math.max(1,tot)*100),c=hues[i%hues.length];
+   return `<a class="hzDomBarRow" href="#knowledge/${esc(d.id)}"><span class="hzDomBarLbl"><i style="background:${c}"></i>${String(i+1).padStart(2,'0')} ${esc(d.title.split('（')[0])}</span><div class="hzDomBarTrack"><b style="width:${pct}%;background:${c}"></b></div><span class="hzDomBarVal" style="color:${c}">${dc}/${tot} (${pct}%)</span></a>`;
+  }).join('')}</div>
+ </section>`;
+}
 let store=defaultStore();
 try{const raw=JSON.parse(localStorage.getItem(storageKey)||'null');if(raw)store=Object.assign(defaultStore(),raw)}catch{}
 let C,day,lesson,part,view,mode,cell,editor,currentKey,initial,weekOpen,toastTimer,review=false,busy=false,outputs={},refId=0,libraryTab=0,docsKey,runJob=-1;
@@ -295,6 +440,8 @@ function renderToday(){
  <div class="todayHero"><div><div class="eyelabel">云端一站式量化学习中心 · 跨设备可访问</div><h1>先拿面试，再深挖细节</h1><p>已全量整合 <b>11 份 PDF 教材 · 13 本 Jupyter 笔记本（浏览器逐格运行）· 纯前端交互模拟交易 · 9 大实验脚本 · 简历工坊与 GitHub 跨设备同步</b>。纯 Python/NumPy/Pandas 代码直接用浏览器 Pyodide 运行！</p></div>
  <div class="heroStats"><div><b>${coreDone}/${coreTotal}</b><span>核心必修天</span></div><div><b>${store.drillsDone.length}/${(C.drills||[]).length}</b><span>戒AI微练</span></div><div><b>${cDone}/${career.length}</b><span>求职里程碑</span></div></div></div>
 
+ ${renderTodayViz()}
+
  <h2>今日三件事（建议每天 90 分钟）</h2>
  <div class="triGrid">
   <div class="triCard pane"><span class="triNum">01</span><small>主线课程 · ${priorityInfo[C.days[nextCore-1].priority][0]}</small><h3>第 ${nextCore} 天：${esc(C.days[nextCore-1].title)}</h3><p>${esc(C.days[nextCore-1].careerTag)}</p><a class="primary" href="#day/${nextCore}">进入今日课程 ${ic('arrow',15)}</a></div>
@@ -349,9 +496,10 @@ function renderToday(){
  </div>`;
  main.querySelectorAll('[data-career]').forEach(el=>el.onchange=()=>{
   const id=el.dataset.career;
-  if(el.checked){if(!store.careerDone.includes(id))store.careerDone.push(id)}else store.careerDone=store.careerDone.filter(x=>x!==id);
+  if(el.checked){if(!store.careerDone.includes(id)){store.careerDone.push(id);logStudy(1)}}else{store.careerDone=store.careerDone.filter(x=>x!==id);logStudy(-1)}
   save();sidebar();el.closest('.checkRow').classList.toggle('ok',el.checked);
  });
+ main.querySelectorAll('[data-hzbm]').forEach(b=>b.onclick=()=>{todayBarMode=b.dataset.hzbm;renderToday()});
 }
 
 function renderLearn(){
@@ -606,7 +754,7 @@ async function runDrill(){
  runState(true);drillOut[id]={waiting:true};showDrillResult();
  let r;try{r=await execute({drill:id,src})}catch(e){r={error:e.message}}
  drillOut[id]={...r,time:((performance.now()-start)/1000).toFixed(2)};
- if(r.passed===true&&!store.drillsDone.includes(id)){store.drillsDone.push(id);save();sidebar();notify('恭喜！微练断言全部通过')}
+ if(r.passed===true&&!store.drillsDone.includes(id)){store.drillsDone.push(id);logStudy(1);save();sidebar();notify('恭喜！微练断言全部通过')}
  runState(false);if(view==='drills'&&drillId===id)renderDrills();
 }
 function openNewDrill(){
@@ -671,6 +819,8 @@ function renderKnowledge(){
   </div>
 
   ${q?`<div class="knowSearchRes pane"><h3>搜索匹配结果（${matches.length} 章）</h3>${matches.length?matches.map(({d,it})=>{const ok=doneSet.has(it.id);const pi=pLabel[it.priority]||['','pRec'];return `<a class="knowSearchRow" href="#knowledge/${esc(d.id)}/${esc(it.id)}"><span class="knowNum">${esc(it.num||'')}</span><div><b>${esc(it.title)}</b><small>${esc(d.title)} · ${fmtMath(it.points)}</small></div><span class="pBadge ${pi[1]}">${ok?'已掌握':pi[0]}</span></a>`}).join(''):'<p class="small" style="padding:12px 0">没有找到匹配章节，试试换个关键词。</p>'}</div>`:''}
+
+  ${renderKnowBarChart(domains,doneSet)}
 
   <div class="knowOverviewGrid">
    ${domains.map((d,di)=>{
@@ -1435,8 +1585,8 @@ document.addEventListener('click',async e=>{
  case 'track':store.track=id;save();renderToday();notify('已切换学习节奏');break;
  case 'toggleKnowDone':{
   if(!Array.isArray(store.knowDone))store.knowDone=[];
-  if(store.knowDone.includes(id))store.knowDone=store.knowDone.filter(x=>x!==id);
-  else store.knowDone.push(id);
+  if(store.knowDone.includes(id)){store.knowDone=store.knowDone.filter(x=>x!==id);logStudy(-1)}
+  else{store.knowDone.push(id);logStudy(1)}
   save();renderKnowledge();notify(store.knowDone.includes(id)?'已标记本章掌握！':'已取消掌握标记');break;
  }
  case 'toggleSim':showSimInline=!showSimInline;lab();break;
@@ -1446,8 +1596,8 @@ document.addEventListener('click',async e=>{
  case 'labJumpRep':labTab='report';labRepProj=id;lab();window.scrollTo(0,0);break;
  case 'toggleLabDone':{
   if(!Array.isArray(store.labDone))store.labDone=[];
-  if(store.labDone.includes(id))store.labDone=store.labDone.filter(x=>x!==id);
-  else store.labDone.push(id);
+  if(store.labDone.includes(id)){store.labDone=store.labDone.filter(x=>x!==id);logStudy(-1)}
+  else{store.labDone.push(id);logStudy(1)}
   save();lab();notify(store.labDone.includes(id)?'已打卡此复现步骤！':'已取消打卡');break;
  }
  case 'dlLabReport':{
@@ -1480,7 +1630,7 @@ document.addEventListener('click',async e=>{
  case 'back':setPart(part-1);break;
  case 'forward':if(part+1<(review?6:lesson.parts.length))setPart(part+1);else if(review)location.hash='lab';else{mode='practice';renderRead()}break;
  case 'answer':choose(-2);if(innerWidth<=1000)$('.codePanel').scrollIntoView({block:'start'});break;
- case 'done':if(store.done.includes(day))store.done=store.done.filter(v=>v!==day);else store.done.push(day);save();sidebar();dayControls();notify(store.done.includes(day)?'已完成第 '+day+' 天':'已撤销完成标记');break;
+ case 'done':if(store.done.includes(day)){store.done=store.done.filter(v=>v!==day);logStudy(-1)}else{store.done.push(day);logStudy(1)}save();sidebar();dayControls();notify(store.done.includes(day)?'已完成第 '+day+' 天':'已撤销完成标记');break;
  case 'prevDay':go(day-1);break;
  case 'nextDay':if(day===56)location.hash='notes';else go(day+1);break;
  case 'run':await runCode();break;

@@ -586,6 +586,40 @@ function mockView(){
   $('#work').innerHTML=`<article class="card revision"><div class="split"><div><h1>25 分钟模拟面试</h1><p class="muted">生成时间：${esc(st.mock.createdAt)} · 全程关闭 AI 独立作答</p></div><div class="mockClock" id="mockClock">${pad(Math.floor(mockLeft/60))}:${pad(mockLeft%60)}</div></div>
   <div class="mockSummary"><b>当前总分：${totalScore} / 8</b><span>${esc(verdict)}</span></div>${rows}</article>`;
 }
+function buildReviewCharts(){
+  const secs=[
+    {k:'manual',label:'笔面试题库',items:items('manual'),color:'#4318ff'},
+    {k:'code',label:'量化编程',items:items('code'),color:'#059669'},
+    {k:'talk',label:'扩展口述',items:items('talk'),color:'#0284c7'},
+  ];
+  let totAll=0,totDone=0,totWrong=0;
+  const stats=secs.map(s=>{
+    const d=s.items.filter(a=>st.done[idFor(s.k,a.id)]).length;
+    const w=s.items.filter(a=>!st.done[idFor(s.k,a.id)]&&st.wrong[idFor(s.k,a.id)]).length;
+    totAll+=s.items.length;totDone+=d;totWrong+=w;
+    return {...s,done:d,wrong:w,total:s.items.length,pct:Math.round(d/Math.max(1,s.items.length)*100)};
+  });
+  const todo=Math.max(0,totAll-totDone-totWrong);
+  const donePct=Math.round(totDone/Math.max(1,totAll)*100);
+  const W=360,H=146,L=14,R=14,T=20,B=24,ch=H-T-B,step=(W-L-R)/3,bw=32;
+  const barsSvg=`<svg class="hzSvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="题库三大板块完成率柱状图">${stats.map((s,i)=>{
+    const x=L+step*i+(step-bw)/2,h=s.pct>0?Math.max(8,(s.pct/100)*ch):5,y=T+ch-h;
+    return `<g><title>${s.label}：${s.done}/${s.total} (${s.pct}%)</title>
+      <rect x="${x.toFixed(1)}" y="${T}" width="${bw}" height="${ch}" rx="8" fill="#f4f7fe"/>
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="8" fill="${s.pct>0?s.color:'#dbe4f5'}"/>
+      <text x="${(x+bw/2).toFixed(1)}" y="${Math.max(12,y-5).toFixed(1)}" text-anchor="middle" font-size="11" fill="#1b2559" font-weight="700">${s.done}/${s.total}</text>
+      <text x="${(x+bw/2).toFixed(1)}" y="${T+ch+16}" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">${s.label}</text>
+    </g>`;
+  }).join('')}</svg>`;
+  const cx=64,cy=64,r=50,tot=Math.max(1,totAll);
+  const parts=[{v:totDone,c:'#4318ff',l:'已掌握'},{v:totWrong,c:'#f59e0b',l:'待复习'},{v:todo,c:'#eff4fb',l:'未开始'}].filter(p=>p.v>0);
+  let ang=-Math.PI/2;
+  const pieSvg=`<svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="题库状态占比饼图">${parts.length===1?`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${parts[0].c}" stroke="#fff" stroke-width="2"><title>${parts[0].l}：${parts[0].v}</title></circle>`:parts.map(p=>{const f=p.v/tot,end=ang+f*Math.PI*2,x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);ang=end;return `<path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${f>0.5?1:0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${p.c}" stroke="#fff" stroke-width="2"><title>${p.l}：${p.v} (${Math.round(f*100)}%)</title></path>`}).join('')}</svg>`;
+  return `<div class="hzRevGrid">
+    <div class="hzRevCard"><b>三大板块掌握柱状图</b><small>实时统计手册/绿皮书/研工 · 编程 · 口述进度</small>${barsSvg}</div>
+    <div class="hzRevCard hzRevPie"><b>题库完成 / 待复习 / 未开始</b><div class="hzRevPieRow">${pieSvg}<div class="hzRevStats"><div><i style="background:#4318ff"></i>已掌握 <b>${totDone}</b>（${donePct}%）</div><div><i style="background:#f59e0b"></i>待复习 <b>${totWrong}</b></div><div><i style="background:#dce5f5"></i>未开始 <b>${todo}</b></div></div></div></div>
+  </div>`;
+}
 function reviewView(){
   const dueCount=[...items('code'),...items('manual'),...items('talk')].filter(a=>isDue(idFor(a.num?'manual':a.params?'code':'talk',a.id))).length;
   $('#rail').innerHTML=`<div class="reviewSide"><b>练习记录与间隔复习</b>${[
@@ -607,7 +641,7 @@ function reviewView(){
     const scoreTag=st.score[k]!==undefined?` · ${st.score[k]}分`:'';
     return `<a class="reviewrow" href="${active(m,a.id)}">${dots(a,m)}<div><small>${esc(label)}　/　${esc(groupOf(m,a))}${scoreTag}${st.due[k]?' · 下次 '+esc(st.due[k]):''}</small><b>${fmtMath(a.title)} ${a.greenbook?'<span class="gbMini">绿皮书原题</span>':a.qre?'<span class="qreMini">研工精选</span>':''}</b>${st.note[k]?'<p>'+esc(st.note[k])+'</p>':''}</div>${ic('next')}</a>`;
   }).join('')).join('');
-  $('#work').innerHTML=`<article class="card revision"><div class="split"><h1>${title}</h1>${btn('help',ic('help',17)+'使用与备份','sub')}</div><p>0 分排期明天复习，1 分排期 3 天后，2 分/全部用例通过排期 7 天后。</p>${rows||`<div class="empty">${ic('list',36)}<b>这里暂时没有记录</b><span>先从「手册」抽一道真题，或去「编程」做 Q7–Q18 量化实操题。</span><div class="linksRow"><a class="primary" href="#manual/1">刷手册真题 ${ic('send',16)}</a><a class="sub" href="#code/37">练量化编程 Q7</a></div></div>`}</article>`;
+  $('#work').innerHTML=`<article class="card revision"><div class="split"><h1>${title}</h1>${btn('help',ic('help',17)+'使用与备份','sub')}</div><p>0 分排期明天复习，1 分排期 3 天后，2 分/全部用例通过排期 7 天后。</p>${buildReviewCharts()}${rows||`<div class="empty">${ic('list',36)}<b>这里暂时没有记录</b><span>先从「手册」抽一道真题，或去「编程」做 Q7–Q18 量化实操题。</span><div class="linksRow"><a class="primary" href="#manual/1">刷手册真题 ${ic('send',16)}</a><a class="sub" href="#code/37">练量化编程 Q7</a></div></div>`}</article>`;
 }
 function seconds(){return (st.sec[key]||0)+(started?Math.floor((Date.now()-started)/1000):0)}
 function tick(){const el=$('#clockText');if(!el)return;let s=seconds();el.textContent=pad(Math.floor(s/60))+':'+pad(s%60);el.closest('button').classList.toggle('running',!!started)}

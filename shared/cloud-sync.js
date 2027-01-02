@@ -99,6 +99,13 @@
       base.notes = remoteNewer ? Object.assign({}, a.notes, b.notes) : Object.assign({}, b.notes, a.notes);
       base.knowNotes = remoteNewer ? Object.assign({}, a.knowNotes, b.knowNotes) : Object.assign({}, b.knowNotes, a.knowNotes);
       base.labReports = remoteNewer ? Object.assign({}, a.labReports, b.labReports) : Object.assign({}, b.labReports, a.labReports);
+      const mergedLog = {};
+      for (const src of [a.dailyLog, b.dailyLog]) {
+        if (src && typeof src === 'object') {
+          for (const [k, v] of Object.entries(src)) mergedLog[k] = Math.max(mergedLog[k] || 0, Number(v) || 0);
+        }
+      }
+      base.dailyLog = mergedLog;
       base.drafts = remoteNewer ? Object.assign({}, a.drafts, b.drafts) : Object.assign({}, b.drafts, a.drafts);
       base.drillDrafts = remoteNewer ? Object.assign({}, a.drillDrafts, b.drillDrafts) : Object.assign({}, b.drillDrafts, a.drillDrafts);
       base.docs = remoteNewer ? Object.assign({}, a.docs, b.docs) : Object.assign({}, b.docs, a.docs);
